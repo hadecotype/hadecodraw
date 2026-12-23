@@ -345,11 +345,17 @@ impl App {
                     }
                 }
                 if response.drag_started_by(PointerButton::Primary) {
-                    self.drag = Drag::Freehand { points: vec![p] };
-                    self.pen_stroke = crate::pen::PenStroke::start(self.pen_pressure);
+                    if self.tool == Tool::BrushStrokes {
+                        self.begin_pen_feel_drag(p);
+                    } else {
+                        self.drag = Drag::Freehand { points: vec![p] };
+                        self.pen_stroke = crate::pen::PenStroke::start(self.pen_pressure);
+                    }
                 }
                 if response.dragged_by(PointerButton::Primary) {
-                    if let Drag::Freehand { points } = &mut self.drag {
+                    if self.tool == Tool::BrushStrokes {
+                        self.extend_pen_feel_drag(p, 0.3);
+                    } else if let Drag::Freehand { points } = &mut self.drag {
                         if points
                             .last()
                             .map(|l| (*l - p).hypot() > 0.3)

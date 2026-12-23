@@ -2668,6 +2668,11 @@ pub struct App {
     pub pen_pressure: Option<f32>,
     /// The pressures along the freehand drag in progress.
     pub pen_stroke: crate::pen::PenStroke,
+    /// Live rope stabilization for the Freehand or Brush Strokes drag
+    /// in progress; `None` for every other drag.
+    pub pen_streamline: Option<crate::pen_feel::Streamline>,
+    /// Live pressure smoothing for the same drag.
+    pub pen_pressure_smoother: Option<crate::pen_feel::PressureSmoother>,
     /// The Color Mask docker: its colour slots, the slot picked, hide or
     /// show the colours, and the eyedropper filling the picked slot.
     pub mask: crate::bitmap_fx::MaskSettings,
@@ -4480,6 +4485,8 @@ impl App {
             media_pressure: 0.5,
             pen_pressure: None,
             pen_stroke: crate::pen::PenStroke::default(),
+            pen_streamline: None,
+            pen_pressure_smoother: None,
             media_smoothing: 25.0,
             mask: Default::default(),
             font_filter: String::new(),

@@ -4609,22 +4609,83 @@ impl App {
                 self.finish_curve();
             }
             self.curve = None;
-            self.drag = Drag::Freehand { points: vec![p] };
-            self.pen_stroke = crate::pen::PenStroke::start(self.pen_pressure);
+            self.begin_pen_feel_drag(p);
         }
         if response.dragged_by(PointerButton::Primary) {
-            if let Drag::Freehand { points } = &mut self.drag {
-                if points
-                    .last()
-                    .map(|l| (*l - p).hypot() > 0.2)
-                    .unwrap_or(true)
-                {
-                    points.push(p);
-                    let n = points.len();
-                    self.pen_stroke.record(n, self.pen_pressure);
-                }
+            self.extend_pen_feel_drag(p, 0.2);
+        }
+    }
+
+    /// Begin a Freehand or Brush Strokes drag with live stabilization.
+    /// The first point is exact; later points trail on the rope.
+    pub(crate) fn begin_pen_feel_drag(&mut self, p: Point) {
+        let feel = self.settings.curves.pen_feel.sanitized();
+        let rope_mm = feel.rope_px() / self.view.zoom.max(1e-6) as f64;
+        self.pen_streamline = Some(crate::pen_feel::Streamline::new(p, rope_mm));
+        self.pen_pressure_smoother = Some(crate::pen_feel::PressureSmoother::new(
+            feel.streamline_pressure,
+        ));
+        let pressure = self.processed_pen_pressure();
+        self.drag = Drag::Freehand { points: vec![p] };
+        self.pen_stroke = crate::pen::PenStroke::start(pressure);
+    }
+
+    /// Extend the current stabilized drag toward pointer point `p`.
+    /// Points closer than `min_dist` mm to the last drawn point are not
+    /// recorded, matching the sampling each tool used before.
+    pub(crate) fn extend_pen_feel_drag(&mut self, p: Point, min_dist: f64) {
+        let drawn = match &mut self.pen_streamline {
+            Some(rope) => rope.pull(p),
+            None => p,
+        };
+        let pressure = self.processed_pen_pressure();
+        if let Drag::Freehand { points } = &mut self.drag {
+            if points
+                .last()
+                .map(|last| (*last - drawn).hypot() > min_dist)
+                .unwrap_or(true)
+            {
+                points.push(drawn);
+                let n = points.len();
+                self.pen_stroke.record(n, pressure);
             }
         }
+    }
+
+    /// Let the stabilized point catch up with the pointer at release,
+    /// so the end of the stroke is where the pen lifted. Only Freehand
+    /// and Brush Strokes use the rope; other freehand-shaped drags keep
+    /// their exact pointer path.
+    pub(crate) fn flush_pen_feel_drag(&mut self, points: &mut Vec<Point>) {
+        if !matches!(self.tool, Tool::Freehand | Tool::BrushStrokes) {
+            self.pen_streamline = None;
+            self.pen_pressure_smoother = None;
+            return;
+        }
+        if let Some(final_point) = self.pointer_page {
+            if points
+                .last()
+                .map(|last| (*last - final_point).hypot() > 0.05)
+                .unwrap_or(false)
+            {
+                points.push(final_point);
+                let pressure = self.processed_pen_pressure();
+                let n = points.len();
+                self.pen_stroke.record(n, pressure);
+            }
+        }
+        self.pen_streamline = None;
+        self.pen_pressure_smoother = None;
+    }
+
+    fn processed_pen_pressure(&mut self) -> Option<f32> {
+        let raw = self.pen_pressure?;
+        let feel = self.settings.curves.pen_feel.sanitized();
+        let smoothed = match &mut self.pen_pressure_smoother {
+            Some(smoother) => smoother.push(f64::from(raw)),
+            None => f64::from(raw),
+        };
+        Some(feel.map_pressure(smoothed) as f32)
     }
 
     /// The pressures a pen recorded along the freehand drag of `points`,
@@ -5313,7 +5374,10 @@ impl App {
     }
 
     pub fn end_drag(&mut self) {
-        let drag = std::mem::replace(&mut self.drag, Drag::None);
+        let mut drag = std::mem::replace(&mut self.drag, Drag::None);
+        if let Drag::Freehand { points } = &mut drag {
+            self.flush_pen_feel_drag(points);
+        }
         // The page shows the drawing as it is now (#1259).
         self.node_drag_shown = None;
         if !matches!(drag, Drag::Box { .. }) {
@@ -5675,7 +5739,9 @@ impl App {
                         .pen_pressures(&points)
                         .and_then(|pr| crate::pen::PressureProfile::new(&points, pr))
                         .zip(self.default_stroke())
-                        .map(|(pen, st)| pen.freehand_widths(st.width))
+                        .map(|(pen, st)| {
+                            pen.freehand_widths_feel(st.width, self.settings.curves.pen_feel)
+                        })
                         .unwrap_or_default();
                     let joined = self.join_candidate().map(|c| c.id);
                     // From the selected curve back to it: the stroke

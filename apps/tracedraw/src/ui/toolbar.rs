@@ -1499,6 +1499,121 @@ fn action_variation_part(ui: &mut Ui, a: &mut crate::action_lines::ActionLines) 
     });
 }
 
+/// Pen-feel controls shared by Freehand and Brush Strokes: named
+/// starting presets, live stabilization, pressure smoothing and curve,
+/// and start/end taper. Manual changes clear the named preset.
+fn pen_feel_fields(app: &mut App, ui: &mut Ui) {
+    use crate::media::MediaMode;
+    use crate::pen_feel::PenFeelPreset;
+
+    app.settings.curves.pen_feel = app.settings.curves.pen_feel.sanitized();
+    let before = app.settings.curves.pen_feel;
+    let mut chosen = before.preset;
+    dim_labelled_as(ui, "pen_feel.preset", "pen_feel.preset_desc", |ui| {
+        let current = chosen.map_or_else(
+            || tr("pen_feel.preset_custom"),
+            |preset| tr(preset.key()),
+        );
+        crate::ui::keynav::ComboBox::from_id_salt("pen_feel_preset")
+            .selected_text(current)
+            .width(118.0)
+            .show_ui(ui, |ui| {
+                for preset in PenFeelPreset::ALL {
+                    ui.selectable_value(&mut chosen, Some(preset), tr(preset.key()));
+                }
+            });
+    });
+    if chosen != before.preset {
+        if let Some(preset) = chosen {
+            app.settings.curves.pen_feel = preset.settings();
+            match preset {
+                PenFeelPreset::HadecoGlyph => {
+                    app.media_mode = MediaMode::Expression;
+                    app.media_width = 5.5;
+                    app.media_pressure = 0.85;
+                    app.media_smoothing = 35.0;
+                }
+                PenFeelPreset::StudioInk => {
+                    app.media_mode = MediaMode::Expression;
+                    app.media_width = 3.0;
+                    app.media_pressure = 0.9;
+                    app.media_smoothing = 30.0;
+                }
+                PenFeelPreset::Technical => {
+                    app.media_mode = MediaMode::Preset;
+                    app.media_preset = 5;
+                    app.media_width = 1.2;
+                    app.media_pressure = 0.25;
+                    app.media_smoothing = 55.0;
+                }
+                PenFeelPreset::PencilSketch => {
+                    app.media_mode = MediaMode::Brush;
+                    app.media_preset = 5;
+                    app.media_width = 1.8;
+                    app.media_pressure = 0.65;
+                    app.media_smoothing = 15.0;
+                }
+                PenFeelPreset::Calligraphy => {
+                    app.media_mode = MediaMode::Calligraphic;
+                    app.media_width = 4.0;
+                    app.media_angle = 45.0;
+                    app.media_pressure = 0.9;
+                    app.media_smoothing = 35.0;
+                }
+                PenFeelPreset::BlobFill => {
+                    app.media_mode = MediaMode::Merge;
+                    app.media_width = 5.5;
+                    app.media_pressure = 0.8;
+                    app.media_smoothing = 35.0;
+                }
+            }
+        }
+        return;
+    }
+
+    let feel = &mut app.settings.curves.pen_feel;
+    dim_labelled_as(ui, "pen_feel.streamline", "pen_feel.streamline_desc", |ui| {
+        ui.add(crate::ui::Slider::new(&mut feel.streamline, 0.0..=100.0).show_value(true));
+    });
+    dim_labelled_as(
+        ui,
+        "pen_feel.streamline_pressure",
+        "pen_feel.streamline_pressure_desc",
+        |ui| {
+            ui.add(
+                crate::ui::Slider::new(&mut feel.streamline_pressure, 0.0..=100.0)
+                    .show_value(true),
+            );
+        },
+    );
+    let mut taper_start = feel.taper_start * 100.0;
+    dim_labelled_as(ui, "pen_feel.taper_start", "pen_feel.taper_desc", |ui| {
+        ui.add(crate::ui::Slider::new(&mut taper_start, 0.0..=45.0).show_value(true));
+    });
+    feel.taper_start = taper_start / 100.0;
+    let mut taper_end = feel.taper_end * 100.0;
+    dim_labelled_as(ui, "pen_feel.taper_end", "pen_feel.taper_desc", |ui| {
+        ui.add(crate::ui::Slider::new(&mut taper_end, 0.0..=45.0).show_value(true));
+    });
+    feel.taper_end = taper_end / 100.0;
+    dim_labelled_as(ui, "pen_feel.curve_light", "pen_feel.curve_desc", |ui| {
+        ui.add(
+            crate::ui::Slider::new(&mut feel.pressure_curve.light, 0.0..=1.0)
+                .show_value(true),
+        );
+    });
+    dim_labelled_as(ui, "pen_feel.curve_heavy", "pen_feel.curve_desc", |ui| {
+        ui.add(
+            crate::ui::Slider::new(&mut feel.pressure_curve.heavy, 0.0..=1.0)
+                .show_value(true),
+        );
+    });
+    if app.settings.curves.pen_feel != before {
+        app.settings.curves.pen_feel.preset = None;
+        app.settings.curves.pen_feel = app.settings.curves.pen_feel.sanitized();
+    }
+}
+
 /// The Brush Strokes tool's bar: the mode list (Preset, Brush, Sprayer,
 /// Calligraphic, Expression), the width, then the mode's own fields:
 /// the nib angle (Calligraphic), the stroke shape (Preset, Brush), the
@@ -1614,6 +1729,7 @@ fn brush_strokes_fields(app: &mut App, ui: &mut Ui) {
         }
         MediaMode::Preset | MediaMode::Brush | MediaMode::Tiles | MediaMode::Merge => {}
     }
+    pen_feel_fields(app, ui);
 }
 
 /// [`dim_labelled`] with the description kept under `desc_key`.
@@ -2482,6 +2598,7 @@ fn curve_tool_properties(app: &mut App, ui: &mut Ui) {
         ui.add(crate::ui::Slider::new(&mut v, 0..=100).show_value(true))
             .rich_tip(tr("toolbar.freehand_smoothing"));
         app.settings.curves.smoothing = v;
+        pen_feel_fields(app, ui);
         // A stroke from the selected curve back to it changes it (#4852).
         ui.itoggle(
             &mut app.settings.curves.freehand_edit_selected,

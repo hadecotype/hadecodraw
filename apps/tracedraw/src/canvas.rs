@@ -624,11 +624,15 @@ pub fn draw_canvas(app: &App, painter: &Painter, rect: ERect) {
             haloed_rect(painter, r, Color32::BLACK);
         }
         Drag::Freehand { points } => {
-            // A black line on a white one, so the stroke shows over any
-            // colour, a black fill too (#672).
-            let pts: Vec<Pos2> = points.iter().map(|p| view.to_screen(*p)).collect();
-            if pts.len() > 1 {
-                haloed_polyline(painter, &pts, false, Color32::BLACK);
+            if matches!(app.tool, Tool::Freehand | Tool::BrushStrokes) {
+                draw_pen_feel_preview(app, painter, view, points);
+            } else {
+                // A black line on a white one, so the stroke shows over any
+                // colour, a black fill too (#672).
+                let pts: Vec<Pos2> = points.iter().map(|p| view.to_screen(*p)).collect();
+                if pts.len() > 1 {
+                    haloed_polyline(painter, &pts, false, Color32::BLACK);
+                }
             }
         }
         Drag::FillGradient { start, current, .. } => {
@@ -2022,6 +2026,91 @@ pub(crate) fn haloed_polyline(painter: &Painter, pts: &[Pos2], closed: bool, inn
             .chain(segs().map(|points| egui::Shape::LineSegment {
                 points,
                 stroke: line,
+            })),
+    );
+}
+
+/// The live Freehand and Brush Strokes preview: the stroke at the width
+/// it will be committed with, following the processed pen pressure and
+/// the start/end taper. Plain line segments and joint circles keep the
+/// per-frame cost proportional to the samples already recorded.
+fn draw_pen_feel_preview(app: &App, painter: &Painter, view: &View, points: &[Point]) {
+    if points.len() < 2 {
+        return;
+    }
+    let feel = app.settings.curves.pen_feel.sanitized();
+    let (base_width, color, floor) = if app.tool == Tool::BrushStrokes {
+        (
+            app.media_width,
+            app.default_stroke()
+                .map(|stroke| to_color32(stroke.color))
+                .unwrap_or(Color32::BLACK),
+            1.0 - app.media_pressure.clamp(0.0, 1.0),
+        )
+    } else {
+        let stroke = app.default_stroke();
+        (
+            stroke.as_ref().map_or(0.25, |stroke| stroke.width),
+            stroke
+                .map(|stroke| to_color32(stroke.color))
+                .unwrap_or(Color32::BLACK),
+            crate::pen::FREEHAND_FLOOR,
+        )
+    };
+    let pressures = app.pen_stroke.recorded();
+    let has_pressure = app.settings.curves.pen_pressure && pressures.len() == points.len();
+    let mut lengths = Vec::with_capacity(points.len());
+    let mut total = 0.0;
+    lengths.push(0.0);
+    for pair in points.windows(2) {
+        total += (pair[1] - pair[0]).hypot();
+        lengths.push(total);
+    }
+    let width_at = |index: usize| -> f32 {
+        let t = if total > 1e-9 {
+            lengths[index] / total
+        } else {
+            0.0
+        };
+        let pressure_scale = if has_pressure {
+            floor + (1.0 - floor) * f64::from(pressures[index].clamp(0.0, 1.0))
+        } else {
+            1.0
+        };
+        let width_mm = base_width * pressure_scale * feel.taper_scale(t);
+        (width_mm * view.zoom as f64).clamp(1.0, 512.0) as f32
+    };
+    let screen: Vec<Pos2> = points.iter().map(|point| view.to_screen(*point)).collect();
+    // A pale under-stroke keeps a dark brush visible over dark artwork
+    // without hiding the real width and colour. Shapes are batched into
+    // one painter call each, as overlays redraw every frame.
+    let segment = |index: usize, pair: &[Pos2], extra: f32, stroke_color: Color32| {
+        let width = (width_at(index) + width_at(index + 1)) * 0.5 + extra;
+        egui::Shape::LineSegment {
+            points: [pair[0], pair[1]],
+            stroke: EStroke::new(width, stroke_color),
+        }
+    };
+    painter.extend(
+        screen
+            .windows(2)
+            .enumerate()
+            .map(|(index, pair)| {
+                segment(
+                    index,
+                    pair,
+                    2.0,
+                    Color32::from_rgba_unmultiplied(255, 255, 255, 150),
+                )
+            })
+            .chain(
+                screen
+                    .windows(2)
+                    .enumerate()
+                    .map(|(index, pair)| segment(index, pair, 0.0, color)),
+            )
+            .chain(screen.iter().enumerate().map(|(index, point)| {
+                egui::Shape::circle_filled(*point, width_at(index) * 0.5, color)
             })),
     );
 }

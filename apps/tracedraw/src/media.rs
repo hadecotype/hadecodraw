@@ -314,14 +314,16 @@ impl App {
         st.cap = tracedraw_core::style::LineCap::Butt;
         let preset = self.media_preset;
         let pen_floor = 1.0 - self.media_pressure.clamp(0.0, 1.0);
+        let feel = self.settings.curves.pen_feel.sanitized();
         let widths = |n: usize, w_at: &dyn Fn(f64) -> f64| -> Vec<WidthNode> {
+            let shaped = |t: f64| w_at(t).max(0.0) * feel.taper_scale(t);
             if let Some(pen) = pen {
-                return pen.width_nodes(n, width, pen_floor, w_at);
+                return pen.width_nodes(n, width, pen_floor, &shaped);
             }
             (0..=n)
                 .map(|i| {
                     let t = i as f64 / n as f64;
-                    WidthNode::symmetric(t, width * w_at(t).max(0.0))
+                    WidthNode::symmetric(t, width * shaped(t))
                 })
                 .collect()
         };
@@ -329,6 +331,9 @@ impl App {
             MediaMode::Calligraphic => {
                 st.stretch = CALLIGRAPHIC_STRETCH;
                 st.nib_angle = self.media_angle;
+                if feel.taper_start > 0.0 || feel.taper_end > 0.0 {
+                    st.widths = widths(EXPRESSION_NODES, &|_| 1.0);
+                }
             }
             MediaMode::Preset => st.widths = widths(PROFILE_NODES, &|t| profile(preset, t)),
             MediaMode::Expression if pen.is_some() => {
@@ -342,8 +347,12 @@ impl App {
                     Some(pen) => pen_floor + (1.0 - pen_floor) * pen.at(t, 0.5 / 40.0),
                     None => 1.0,
                 };
-                let jitter =
-                    |t: f64| profile(preset, t) * (0.85 + 0.15 * (t * 40.0).sin()) * pen_scale(t);
+                let jitter = |t: f64| {
+                    profile(preset, t)
+                        * (0.85 + 0.15 * (t * 40.0).sin())
+                        * pen_scale(t)
+                        * feel.taper_scale(t)
+                };
                 let mut at = vec![0.0];
                 at.extend(
                     (0..)
