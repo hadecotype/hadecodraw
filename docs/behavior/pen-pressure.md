@@ -270,3 +270,40 @@ too and move the pointer to the same place.
   with the whole window in `help_scenes.rs`
   (`an_envelope_drag_with_a_lifting_pen_is_one_undo_step`: unfiltered,
   the drag made several undo steps).
+
+## Pen feel controls
+
+The Freehand and Brush Strokes property bars carry the same pen-feel
+controls. They are saved with the curve preferences and apply to the next
+drag; choosing a named preset also sets the Brush Strokes mode, width,
+pressure share and smoothing.
+
+- **StreamLine** (0 to 100, default 35) is live rope stabilization. The
+  drawn point trails the pointer on a rope whose screen length is
+  `(amount / 100)^2 x 72 px`, converted to page millimetres at the
+  current zoom. Small wobble inside the rope does not reach the stroke.
+  At release the final pointer point is appended, so the stroke ends
+  where the pen lifted.
+- **Pressure smoothing** (0 to 100, default 35) is exponential smoothing
+  of the pressure readings. At 0 readings are raw; at 100 each new
+  reading moves the recorded pressure 8 percent of the way toward it.
+  The first reading is kept as reported.
+- **Curve light** and **Curve heavy** shape a monotonic cubic pressure
+  response through (0, 0) and (1, 1). Raising light makes a light touch
+  wider; lowering heavy restrains a heavy touch. The default 0.25/0.75
+  control heights give the identity curve.
+- **Start taper** and **End taper** (0 to 45 percent of stroke length)
+  narrow the width with a smoothstep at each end. They multiply the
+  pressure width and any Brush Strokes profile.
+- Presets: Hadeco Glyph, Studio Ink, Technical, Pencil Sketch,
+  Calligraphy and Blob Fill. Manual slider changes switch the preset
+  label to Custom.
+
+During a Freehand or Brush Strokes drag the preview is drawn at the
+stroke's real width and colour, following the processed pressure and
+taper, instead of a hairline. The committed stroke still goes through
+the existing fitting, width-node, boolean and export paths.
+
+Hold-to-shape recognition and automatic tidying with raw-stroke
+retention are not part of this layer yet; Shape Recognition and Sketch
+keep their existing behaviour.

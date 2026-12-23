@@ -134,6 +134,11 @@ impl PenStroke {
     pub fn pressures(&self, points: usize) -> Option<&[f32]> {
         (points >= 2 && self.pressures.len() == points).then_some(self.pressures.as_slice())
     }
+
+    /// The pressures recorded so far, for the live stroke preview.
+    pub fn recorded(&self) -> &[f32] {
+        &self.pressures
+    }
 }
 
 /// Pressure along a drawn polyline, by distance along it, for sampling at
@@ -221,11 +226,25 @@ impl PressureProfile {
     /// the width at no pressure to the full width, never thinner than a
     /// hairline (or than `width`, when the outline is thinner still).
     pub fn freehand_widths(&self, width: f64) -> Vec<WidthNode> {
+        self.freehand_widths_feel(width, crate::pen_feel::PenFeelSettings::default())
+    }
+
+    /// `freehand_widths` with the pen-feel end taper applied. The
+    /// hairline minimum still holds where the taper has not closed the
+    /// stroke, so a light touch remains visible in the middle.
+    pub fn freehand_widths_feel(
+        &self,
+        width: f64,
+        feel: crate::pen_feel::PenFeelSettings,
+    ) -> Vec<WidthNode> {
+        let feel = feel.sanitized();
         let min = Stroke::HAIRLINE.min(width).max(0.0);
-        let mut nodes = self.width_nodes(FREEHAND_NODES, width, FREEHAND_FLOOR, &|_| 1.0);
+        let mut nodes = self.width_nodes(FREEHAND_NODES, width, FREEHAND_FLOOR, &|t| {
+            feel.taper_scale(t)
+        });
         for n in &mut nodes {
-            if n.left + n.right < min {
-                *n = WidthNode::symmetric(n.at, min);
+            if feel.taper_scale(n.at) > 0.0 && n.left + n.right < min {
+                *n = WidthNode::symmetric(n.at, min * feel.taper_scale(n.at));
             }
         }
         nodes

@@ -241,6 +241,7 @@ mod palette;
 mod palm;
 mod parallel_lines;
 mod pen;
+mod pen_feel;
 mod pen_look;
 mod perspective_draw;
 mod pieces;

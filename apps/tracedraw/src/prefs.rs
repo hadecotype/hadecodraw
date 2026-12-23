@@ -1366,6 +1366,10 @@ pub struct CurvePrefs {
     /// hand's touches are ignored (palm rejection, #1832, `palm.rs`).
     #[serde(default = "yes")]
     pub pen_ignores_hand: bool,
+    /// Live stroke stabilization, pressure smoothing and curve, and
+    /// start/end taper for Freehand and Brush Strokes.
+    #[serde(default)]
+    pub pen_feel: crate::pen_feel::PenFeelSettings,
     /// Freehand corner threshold, 0 (off) to 10 (#1436): a node where
     /// the stroke turns by more than `180 - 12 x` degrees becomes a cusp,
     /// so higher values make more corners.
@@ -1487,6 +1491,7 @@ impl Default for CurvePrefs {
             shift_straight: false,
             pen_pressure: true,
             pen_ignores_hand: true,
+            pen_feel: crate::pen_feel::PenFeelSettings::default(),
             corner_threshold: 0,
             straight_threshold: 0,
             freehand_click_ends: false,

@@ -5,7 +5,9 @@
 
 use std::path::PathBuf;
 
-use tracedraw_core::document::{ParagraphStyle, Shape, ShapeKind, TextAlign, TextSpan};
+use tracedraw_core::document::{
+    Guide, ParagraphStyle, Shape, ShapeKind, TextAlign, TextSpan,
+};
 use tracedraw_core::style::{Fountain, FountainKind, Stroke};
 use tracedraw_core::{Affine, Color, Document, Fill, Point, Rect, Size};
 
@@ -187,6 +189,12 @@ fn table() -> Vec<(&'static str, Category, Size, Build)> {
             Category::SocialMedia,
             px(1080.0, 1080.0),
             social_quote,
+        ),
+        (
+            "tpl.glyph_page",
+            Category::Blank,
+            Size::new(100.0, 120.0),
+            glyph_page,
         ),
         (
             "tpl.label_round",
@@ -516,6 +524,33 @@ const LOREM: &str = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, se
 // ----- The designs ----------------------------------------------------------
 
 fn blank(_: &mut Doc) {}
+
+/// A 1000 by 1200 glyph page at 0.1 mm per glyph unit, with locked
+/// ascender, cap height, x-height, baseline and descender guides.
+fn glyph_page(d: &mut Doc) {
+    let Some(page) = d.doc.pages.first_mut() else {
+        return;
+    };
+    page.name = "glyph".to_string();
+    for (name, y) in [
+        ("ascender", 102.0),
+        ("cap height", 95.0),
+        ("x-height", 77.0),
+        ("baseline", 35.0),
+        ("descender", 13.0),
+    ] {
+        let mut guide = Guide::horizontal(y);
+        guide.locked = true;
+        guide.name = Some(name.to_string());
+        page.guides.push(guide);
+    }
+    for (name, x) in [("left bearing", 10.0), ("right bearing", 90.0)] {
+        let mut guide = Guide::vertical(x);
+        guide.locked = true;
+        guide.name = Some(name.to_string());
+        page.guides.push(guide);
+    }
+}
 
 fn card_band(d: &mut Doc) {
     d.rect(0.0, 0.0, 90.0, 50.0, 0xffffff);
