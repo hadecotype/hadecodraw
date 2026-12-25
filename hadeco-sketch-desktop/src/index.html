@@ -744,6 +744,7 @@ function beginStroke(pt,e){
   const p=pressureOf(e);
   stroke={tool:S.tool,points:[{x:pt.x,y:pt.y,p,dist:0}],
     smooth:{x:pt.x,y:pt.y,p},raw:{x:pt.x,y:pt.y},shape:null,shapeTimer:null,
+    rawPoints:[{x:pt.x,y:pt.y}],rawDist:0,armPt:{x:pt.x,y:pt.y},
     lastMove:performance.now(),moved:0,startPt:{x:pt.x,y:pt.y}};
   stampAll(strokeCanvas.getContext("2d"),pt.x,pt.y,strokeWidth(p,0,0,false),0);
   render();return true;
@@ -754,6 +755,11 @@ function pressureOf(e){
 }
 function extendStroke(pt,e){
   if(!stroke||stroke.shape)return;
+  /* titik mentah pen untuk QuickShape: sudutnya masih tajam, tidak
+     membulat oleh StreamLine/stabilisasi seperti stroke.points */
+  const lastRaw=stroke.rawPoints[stroke.rawPoints.length-1];
+  const rawD=Math.hypot(pt.x-lastRaw.x,pt.y-lastRaw.y);
+  if(rawD>1.1){stroke.rawPoints.push({x:pt.x,y:pt.y});stroke.rawDist+=rawD;}
   const pRaw=pressureOf(e);
   const stabF=1-(S.stab/100)*.82;
   stroke.raw.x=lerp(stroke.raw.x,pt.x,stabF);
@@ -769,7 +775,11 @@ function extendStroke(pt,e){
   const np={x:stroke.smooth.x,y:stroke.smooth.y,p:stroke.smooth.p,dist:last.dist+d};
   stroke.points.push(np);stroke.moved+=d;stroke.lastMove=performance.now();
   drawStrokeSegment(strokeCanvas.getContext("2d"),last,np,np.dist,false);
-  armQuickShape();
+  /* jitter kecil saat pen ditahan tidak mengulang timer QuickShape;
+     hanya gerakan nyata (>3px dokumen) yang menundanya */
+  if(Math.hypot(pt.x-stroke.armPt.x,pt.y-stroke.armPt.y)>3){
+    stroke.armPt={x:pt.x,y:pt.y};armQuickShape();
+  }
   render();
 }
 function commitStroke(){
@@ -809,58 +819,375 @@ function armQuickShape(){
 }
 function tryQuickShape(){
   if(!stroke||stroke.shape)return;
-  const pts=stroke.points;
-  if(pts.length<8||pts[pts.length-1].dist<S.size*2.2)return;
+  const pts=stroke.rawPoints.length>=6?stroke.rawPoints:stroke.points;
+  if(pts.length<6||stroke.rawDist<S.size*2.2)return;
   const shape=detectShape(pts);
   if(!shape)return;
   stroke.shape=shape;
   stroke.shapeBase={...shape};
-  stroke.shapeAnchor={x:stroke.smooth.x,y:stroke.smooth.y};
+  const anchor=stroke.rawPoints[stroke.rawPoints.length-1]||stroke.smooth;
+  stroke.shapeAnchor={x:anchor.x,y:anchor.y};
   redrawStroke(false);render();
   showShapeHint("QuickShape: "+shape.label+" — seret ubah ukuran · Alt+seret putar · Esc batal · lepas pen menerima");
 }
-function detectShape(pts){
-  let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
-  for(const p of pts){minX=Math.min(minX,p.x);minY=Math.min(minY,p.y);maxX=Math.max(maxX,p.x);maxY=Math.max(maxY,p.y);}
-  const w=maxX-minX,h=maxY-minY,cx=(minX+maxX)/2,cy=(minY+maxY)/2;
-  const first=pts[0],last=pts[pts.length-1];
-  const closed=Math.hypot(last.x-first.x,last.y-first.y)<Math.max(w,h)*.34;
-  const total=last.dist;
-  if(!closed){
-    const straight=Math.hypot(last.x-first.x,last.y-first.y)/Math.max(total,1);
-    if(straight>.93)return {type:"line",label:"garis lurus",x1:first.x,y1:first.y,x2:last.x,y2:last.y,cx,cy,rot:0,scale:1};
-    return null;
+/* Pengenalan bentuk: sudut (perubahan arah), jumlah sisi, closure,
+   rasio luas terhadap persegi panjang pembungkus terkecil (segitiga ~0,5,
+   elips ~0,785, kotak ~1), dan fit error tiap kandidat. Bentuk tertutup
+   yang tidak cocok dengan kandidat mana pun dibiarkan apa adanya —
+   tidak dipaksa jadi elips. Input memakai titik mentah pen, bukan titik
+   hasil StreamLine yang sudutnya sudah membulat. */
+function detectShape(ptsIn){
+  if(!ptsIn||ptsIn.length<6)return null;
+  // clean: dedupe near-identical points
+  const raw=[];
+  for(const p of ptsIn){
+    if(!isFinite(p.x)||!isFinite(p.y))continue;
+    const q=raw[raw.length-1];
+    if(!q||Math.hypot(p.x-q.x,p.y-q.y)>0.6)raw.push({x:p.x,y:p.y});
   }
-  /* corner count via direction changes on simplified points */
-  const step=Math.max(1,Math.floor(pts.length/40));
-  const simp=[];for(let i=0;i<pts.length;i+=step)simp.push(pts[i]);
-  let corners=0,prevAng=null;
-  for(let i=1;i<simp.length;i++){
-    const ang=Math.atan2(simp[i].y-simp[i-1].y,simp[i].x-simp[i-1].x);
-    if(prevAng!==null){
-      let d=Math.abs(ang-prevAng);if(d>Math.PI)d=2*Math.PI-d;
-      if(d>1.05)corners++;
+  if(raw.length<6)return null;
+  let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9,L=0;
+  for(let i=0;i<raw.length;i++){
+    const p=raw[i];
+    minX=Math.min(minX,p.x);minY=Math.min(minY,p.y);maxX=Math.max(maxX,p.x);maxY=Math.max(maxY,p.y);
+    if(i)L+=Math.hypot(p.x-raw[i-1].x,p.y-raw[i-1].y);
+  }
+  const w0=maxX-minX,h0=maxY-minY,diag=Math.hypot(w0,h0);
+  if(diag<22||L<34)return null;
+  const first=raw[0],last=raw[raw.length-1];
+  const chord=Math.hypot(last.x-first.x,last.y-first.y);
+
+  /* ---- garis: lurus, tidak menutup ---- */
+  if(chord>diag*0.70){
+    // resample+haluskan dulu: jitter titik mentah menggelembungkan panjang jalur
+    const lp=smoothOpen(resampleOpen(raw,72),2);
+    let L2=0;for(let i=1;i<lp.length;i++)L2+=Math.hypot(lp[i].x-lp[i-1].x,lp[i].y-lp[i-1].y);
+    const chord2=Math.hypot(lp[lp.length-1].x-lp[0].x,lp[lp.length-1].y-lp[0].y);
+    let mx=0,my=0;for(const p of lp){mx+=p.x;my+=p.y;}mx/=lp.length;my/=lp.length;
+    let sxx=0,syy=0,sxy=0;
+    for(const p of lp){const dx=p.x-mx,dy=p.y-my;sxx+=dx*dx;syy+=dy*dy;sxy+=dx*dy;}
+    const ang=0.5*Math.atan2(2*sxy,sxx-syy);
+    const ux=Math.cos(ang),uy=Math.sin(ang);
+    let tmin=1e9,tmax=-1e9,err2=0,maxDev=0;
+    for(const p of lp){
+      const dx=p.x-mx,dy=p.y-my,t=dx*ux+dy*uy,d=Math.abs(-dx*uy+dy*ux);
+      tmin=Math.min(tmin,t);tmax=Math.max(tmax,t);err2+=d*d;maxDev=Math.max(maxDev,d);
     }
-    prevAng=ang;
+    const len=tmax-tmin,rms=Math.sqrt(err2/lp.length);
+    if(len>30&&chord2/L2>0.90&&rms<len*0.042&&maxDev<len*0.10){
+      const x1=mx+ux*tmin,y1=my+uy*tmin,x2=mx+ux*tmax,y2=my+uy*tmax;
+      return {type:"line",label:"garis lurus",x1,y1,x2,y2,cx:(x1+x2)/2,cy:(y1+y2)/2,rot:0,scale:1};
+    }
+    return null; // terbuka & tidak lurus: bukan QuickShape
   }
-  if(corners>=2&&corners<=3&&Math.abs(w-h)/Math.max(w,h)>.12)
-    return {type:"triangle",label:"segitiga",cx,cy,w,h,rot:0,scale:1};
-  if(corners>=3&&corners<=6)
-    return {type:"rect",label:"kotak",cx,cy,w,h,rot:0,scale:1};
-  return {type:"ellipse",label:"lingkaran / elips",cx,cy,w,h,rot:0,scale:1};
+
+  /* ---- bentuk tertutup ---- */
+  // potong overshoot: titik akhir melewati titik awal
+  let pts=raw;
+  const gap0=chord;
+  if(gap0>diag*0.05){
+    let bestI=-1,bestD=1e9,acc=0;
+    for(let i=1;i<raw.length;i++){
+      acc+=Math.hypot(raw[i].x-raw[i-1].x,raw[i].y-raw[i-1].y);
+      if(acc>L*0.68){
+        const d=Math.hypot(raw[i].x-first.x,raw[i].y-first.y);
+        if(d<bestD){bestD=d;bestI=i;}
+      }
+    }
+    if(bestI>0&&bestD<Math.min(gap0,diag*0.16))pts=raw.slice(0,bestI+1);
+  }
+  const lastP=pts[pts.length-1];
+  const gap=Math.hypot(lastP.x-first.x,lastP.y-first.y);
+  if(gap>diag*0.34)return null; // belum menutup: jangan paksa jadi bentuk
+  // panjang loop tertutup
+  let loopL=gap;
+  for(let i=1;i<pts.length;i++)loopL+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);
+  if(loopL<diag*1.55)return null; // terlalu pendek untuk mengelilingi bbox (mis. huruf L/V)
+
+  // resample seragam menurut panjang busur (loop tertutup), lalu haluskan ringan
+  const N=192,rs=resampleClosed(pts,N);
+  const sm=smoothClosed(rs,2);smoothClosedInPlace(sm,2);
+  // luas & bbox hasil resample
+  let area2=0;for(let i=0;i<N;i++){const a=sm[i],b=sm[(i+1)%N];area2+=a.x*b.y-b.x*a.y;}
+  const area=Math.abs(area2)/2;
+  if(area<diag*diag*0.035)return null; // pipih/scribble bolak-balik
+
+  const hull=convexHull(sm);
+  if(hull.length<3)return null;
+  let hullArea2=0;for(let i=0;i<hull.length;i++){const a=hull[i],b=hull[(i+1)%hull.length];hullArea2+=a.x*b.y-b.x*a.y;}
+  const hullArea=Math.abs(hullArea2)/2;
+  const convexity=hullArea>0?area/hullArea:0;
+  if(convexity<0.80)return null; // cekung kuat: huruf/bintang/scribble
+
+  const minRect=minAreaRect(hull); // {cx,cy,w,h,rot,area}
+  const fill=area/Math.max(minRect.area,1); // segitiga ~.5, elips ~.785, kotak ~1
+
+  /* sudut/corner: perubahan arah dalam jendela busur */
+  const corners=findCorners(sm);
+  const C=corners.length;
+  const strong=corners.filter(c=>c.turn>1.22).length; // >70°
+
+  /* kandidat + fit error (RMS jarak ke tepi / diag) */
+  const triVerts=C===3?corners.map(c=>sm[c.i]):simplifyHull(hull,3);
+  const quadVerts=C===4?corners.map(c=>sm[c.i]):simplifyHull(hull,4);
+  const triErr=polyFitErr(sm,triVerts)/diag;
+  const quadErr=polyFitErr(sm,quadVerts)/diag;
+  const rectErr=rectFitErr(sm,minRect)/diag;
+  const ellErr=ellipseFitErr(sm,minRect)/diag;
+  const quadAngles=polyAngles(quadVerts);
+  const quadAngleDev=quadAngles.reduce((s,a)=>s+Math.abs(a-Math.PI/2),0)/Math.max(quadAngles.length,1);
+  const quadMinSideRatio=minSideRatio(quadVerts);
+  
+  const makeTri=()=>({type:"triangle",label:"segitiga",cx:qsAvg(triVerts,"x"),cy:qsAvg(triVerts,"y"),
+    w:qsSpan(triVerts,"x"),h:qsSpan(triVerts,"y"),rot:0,scale:1,
+    verts:triVerts.map(v=>({x:v.x-qsAvg(triVerts,"x"),y:v.y-qsAvg(triVerts,"y")}))});
+  const makeRect=()=>{
+    let r=minRect;
+    if(C===4&&quadAngleDev<0.24){ // pakai sudut terdeteksi: orientasi & ukuran dari quad-nya
+      const q=quadVerts;
+      const side=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+      const wq=(side(q[0],q[1])+side(q[2],q[3]))/2,hq=(side(q[1],q[2])+side(q[3],q[0]))/2;
+      const ang=Math.atan2(q[1].y-q[0].y,q[1].x-q[0].x);
+      r={cx:qsAvg(q,"x"),cy:qsAvg(q,"y"),w:wq,h:hq,rot:ang};
+    }
+    const asp=Math.max(r.w,r.h)/Math.max(Math.min(r.w,r.h),1);
+    return {type:"rect",label:asp<1.18?"kotak":"persegi panjang",cx:r.cx,cy:r.cy,w:r.w,h:r.h,rot:r.rot,scale:1};
+  };
+  const makeEll=()=>({type:"ellipse",label:"lingkaran / elips",cx:minRect.cx,cy:minRect.cy,
+    w:minRect.w,h:minRect.h,rot:minRect.rot,scale:1});
+
+  /* ---- keputusan: sudut dulu, lalu fill ratio + fit error ---- */
+  // 3 sudut jelas -> segitiga (termasuk segitiga sama sisi & siku-siku)
+  if(C===3&&triErr<0.055)return makeTri();
+  // 4 sudut jelas -> kotak/persegi panjang, kecuali sudut ke-4 semu (hampir lurus / sisi mungil)
+  if(C===4){
+    const flat=Math.max(...quadAngles)>2.65||quadMinSideRatio<0.10;
+    if(flat&&triErr<0.04&&fill<0.66)return makeTri();
+    if(quadErr<0.06||rectErr<0.06)return makeRect();
+  }
+  // segiempat lancip (belah ketupat/layang-layang): 2 sudut kuat, fit quad sangat baik,
+  // tapi jauh dari segitiga/elips -> persegi panjang pembungkusnya
+  if(C===2&&quadErr<0.03&&triErr>0.07&&ellErr>0.055&&fill>0.55)return makeRect();
+  // 5+ sudut kuat: pentagon/bintang dsb — bukan bentuk QuickShape, jangan dipaksa
+  if(C>=5&&strong>=5)return null;
+  // skor gabungan untuk kasus ambigu (sudut membulat / 2 sudut / ekstra lemah)
+  const cornerPenalty=(want)=>Math.abs(C-want)*0.018;
+  const triScore=triErr+Math.abs(fill-0.50)*0.14+cornerPenalty(3);
+  const rectScore=Math.min(rectErr,quadErr+quadAngleDev*0.03)+Math.abs(fill-0.97)*0.14+cornerPenalty(4);
+  const ellScore=ellErr+Math.abs(fill-0.785)*0.14+cornerPenalty(0);
+    const best=Math.min(triScore,rectScore,ellScore);
+  if(best>0.085)return null; // tidak ada yang cocok: biarkan goresan apa adanya
+  if(best===triScore&&triErr<0.06&&fill<0.70)return makeTri();
+  if(best===rectScore&&Math.min(rectErr,quadErr)<0.065&&fill>0.80)return makeRect();
+  if(best===ellScore&&ellErr<0.06&&fill>0.62&&fill<0.92)return makeEll();
+  // cadangan berbasis fill bila skor terbaik gugur di gerbangnya
+  if(fill<0.64&&triErr<0.055&&C<=4)return makeTri();
+  if(fill>0.90&&Math.min(rectErr,quadErr)<0.06)return makeRect();
+  if(fill>=0.64&&fill<=0.90&&ellErr<0.055&&C<=2)return makeEll();
+  return null;
+}
+
+function resampleOpen(pts,N){
+  const seg=[];let total=0;
+  for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);seg.push(d);total+=d;}
+  const out=[];let acc=0,i=0;
+  for(let n=0;n<N;n++){
+    const target=total*n/(N-1);
+    while(i<seg.length&&acc+seg[i]<target){acc+=seg[i];i++;}
+    const a=pts[Math.min(i,pts.length-1)],b=pts[Math.min(i+1,pts.length-1)];
+    const t=seg[i]>0?(target-acc)/seg[i]:0;
+    out.push({x:lerp(a.x,b.x,clamp(t,0,1)),y:lerp(a.y,b.y,clamp(t,0,1))});
+  }
+  return out;
+}
+function smoothOpen(pts,r){
+  const out=pts.map(p=>({x:p.x,y:p.y}));
+  for(let pass=0;pass<2;pass++){
+    const src=out.map(p=>({x:p.x,y:p.y}));
+    for(let i=0;i<pts.length;i++){
+      let x=0,y=0,c=0;
+      for(let k=-r;k<=r;k++){
+        const j=clamp(i+k,0,pts.length-1),wgt=r+1-Math.abs(k);
+        x+=src[j].x*wgt;y+=src[j].y*wgt;c+=wgt;
+      }
+      out[i].x=x/c;out[i].y=y/c;
+    }
+  }
+  return out;
+}
+function qsAvg(v,k){return v.reduce((s,p)=>s+p[k],0)/v.length;}
+function qsSpan(v,k){return Math.max(...v.map(p=>p[k]))-Math.min(...v.map(p=>p[k]));}
+function resampleClosed(pts,N){
+  const seg=[];let total=0;
+  for(let i=0;i<pts.length;i++){
+    const a=pts[i],b=pts[(i+1)%pts.length];
+    const d=Math.hypot(b.x-a.x,b.y-a.y);seg.push(d);total+=d;
+  }
+  const out=[];let target=0,acc=0,i=0;
+  for(let n=0;n<N;n++){
+    target=total*n/N;
+    while(i<pts.length&&acc+seg[i]<target){acc+=seg[i];i++;}
+    const a=pts[i%pts.length],b=pts[(i+1)%pts.length];
+    const t=seg[i%pts.length]>0?(target-acc)/seg[i%pts.length]:0;
+    out.push({x:lerp(a.x,b.x,clamp(t,0,1)),y:lerp(a.y,b.y,clamp(t,0,1))});
+  }
+  return out;
+}
+function smoothClosed(pts,r){
+  const N=pts.length,out=[];
+  for(let i=0;i<N;i++){
+    let x=0,y=0,c=0;
+    for(let k=-r;k<=r;k++){const p=pts[(i+k+N)%N];const wgt=r+1-Math.abs(k);x+=p.x*wgt;y+=p.y*wgt;c+=wgt;}
+    out.push({x:x/c,y:y/c});
+  }
+  return out;
+}
+function smoothClosedInPlace(pts,r){
+  const s=smoothClosed(pts,r);
+  for(let i=0;i<pts.length;i++){pts[i].x=s[i].x;pts[i].y=s[i].y;}
+}
+function findCorners(sm){
+  const N=sm.length,k=Math.max(4,Math.round(N*0.045));
+  const turn=new Array(N).fill(0);
+  for(let i=0;i<N;i++){
+    const a=sm[(i-k+N)%N],b=sm[i],c=sm[(i+k)%N];
+    const v1x=b.x-a.x,v1y=b.y-a.y,v2x=c.x-b.x,v2y=c.y-b.y;
+    if(Math.hypot(v1x,v1y)<1e-6||Math.hypot(v2x,v2y)<1e-6)continue;
+    let d=Math.atan2(v2y,v2x)-Math.atan2(v1y,v1x);
+    while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+    turn[i]=Math.abs(d);
+  }
+  const order=turn.map((t,i)=>({t,i})).sort((a,b)=>b.t-a.t);
+  const picked=[];
+  const minSep=Math.round(N*0.075);
+  for(const o of order){
+    if(o.t<0.82)break; // <47° bukan sudut (elips ~32° pada jendela ini)
+    if(picked.some(p=>{const d=Math.abs(p.i-o.i);return Math.min(d,N-d)<minSep;}))continue;
+    picked.push({i:o.i,turn:o.t});
+    if(picked.length>=8)break;
+  }
+  return picked.sort((a,b)=>a.i-b.i);
+}
+function convexHull(pts){
+  const P=[...pts].sort((a,b)=>a.x-b.x||a.y-b.y);
+  if(P.length<3)return P;
+  const cross=(o,a,b)=>(a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x);
+  const lower=[],upper=[];
+  for(const p of P){
+    while(lower.length>=2&&cross(lower[lower.length-2],lower[lower.length-1],p)<=0)lower.pop();
+    lower.push(p);
+  }
+  for(let i=P.length-1;i>=0;i--){
+    const p=P[i];
+    while(upper.length>=2&&cross(upper[upper.length-2],upper[upper.length-1],p)<=0)upper.pop();
+    upper.push(p);
+  }
+  lower.pop();upper.pop();
+  return lower.concat(upper);
+}
+function minAreaRect(hull){
+  let best=null;
+  const H=hull.length;
+  for(let i=0;i<H;i++){
+    const a=hull[i],b=hull[(i+1)%H];
+    const ang=Math.atan2(b.y-a.y,b.x-a.x);
+    const ux=Math.cos(ang),uy=Math.sin(ang),vx=-uy,vy=ux;
+    let minu=1e9,maxu=-1e9,minv=1e9,maxv=-1e9;
+    for(const p of hull){
+      const u=p.x*ux+p.y*uy,v=p.x*vx+p.y*vy;
+      minu=Math.min(minu,u);maxu=Math.max(maxu,u);minv=Math.min(minv,v);maxv=Math.max(maxv,v);
+    }
+    const w=maxu-minu,h=maxv-minv,area=w*h;
+    if(!best||area<best.area){
+      const cu=(minu+maxu)/2,cv=(minv+maxv)/2;
+      best={cx:cu*ux+cv*vx,cy:cu*uy+cv*vy,w,h,rot:ang,area};
+    }
+  }
+  return best;
+}
+function simplifyHull(hull,want){
+  let v=hull.map(p=>({x:p.x,y:p.y}));
+  while(v.length>want){
+    let bi=-1,ba=1e18;
+    for(let i=0;i<v.length;i++){
+      const a=v[(i-1+v.length)%v.length],b=v[i],c=v[(i+1)%v.length];
+      const ar=Math.abs((b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x))/2;
+      if(ar<ba){ba=ar;bi=i;}
+    }
+    v.splice(bi,1);
+  }
+  return v;
+}
+function distSeg(p,a,b){
+  const dx=b.x-a.x,dy=b.y-a.y,len2=dx*dx+dy*dy;
+  let t=len2>0?((p.x-a.x)*dx+(p.y-a.y)*dy)/len2:0;t=clamp(t,0,1);
+  return Math.hypot(p.x-(a.x+dx*t),p.y-(a.y+dy*t));
+}
+function polyFitErr(sm,verts){
+  if(!verts||verts.length<3)return 1e9;
+  let s=0;
+  for(const p of sm){
+    let d=1e9;
+    for(let i=0;i<verts.length;i++)d=Math.min(d,distSeg(p,verts[i],verts[(i+1)%verts.length]));
+    s+=d*d;
+  }
+  return Math.sqrt(s/sm.length);
+}
+function rectVerts(r){
+  const ux=Math.cos(r.rot),uy=Math.sin(r.rot),vx=-uy,vy=ux,hw=r.w/2,hh=r.h/2;
+  return [[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh]].map(([a,b])=>({x:r.cx+a*ux+b*vx,y:r.cy+a*uy+b*vy}));
+}
+function rectFitErr(sm,r){return polyFitErr(sm,rectVerts(r));}
+function ellipseFitErr(sm,r){
+  const ux=Math.cos(r.rot),uy=Math.sin(r.rot),vx=-uy,vy=ux;
+  const a=Math.max(r.w/2,1),b=Math.max(r.h/2,1);
+  let s=0;
+  for(const p of sm){
+    const dx=p.x-r.cx,dy=p.y-r.cy;
+    const u=dx*ux+dy*uy,v=dx*vx+dy*vy;
+    const q=Math.sqrt((u/a)*(u/a)+(v/b)*(v/b));
+    // jarak radial pendekatan: |q-1| diskala jari-jari arah itu
+    const rad=Math.hypot(u,v)||1;
+    const d=Math.abs(q-1)*rad/Math.max(q,0.2);
+    s+=d*d;
+  }
+  return Math.sqrt(s/sm.length);
+}
+function polyAngles(v){
+  const out=[];
+  for(let i=0;i<v.length;i++){
+    const a=v[(i-1+v.length)%v.length],b=v[i],c=v[(i+1)%v.length];
+    const v1x=a.x-b.x,v1y=a.y-b.y,v2x=c.x-b.x,v2y=c.y-b.y;
+    const m1=Math.hypot(v1x,v1y),m2=Math.hypot(v2x,v2y);
+    if(m1<1e-6||m2<1e-6){out.push(Math.PI);continue;}
+    out.push(Math.acos(clamp((v1x*v2x+v1y*v2y)/(m1*m2),-1,1)));
+  }
+  return out;
+}
+function minSideRatio(v){
+  const sides=v.map((p,i)=>Math.hypot(v[(i+1)%v.length].x-p.x,v[(i+1)%v.length].y-p.y));
+  return Math.min(...sides)/Math.max(Math.max(...sides),1);
 }
 function drawShape(ctx,sh){
   ctx.save();ctx.strokeStyle=colorHex();ctx.fillStyle=colorHex();
   ctx.lineWidth=Math.max(1,S.size);ctx.lineJoin="round";ctx.lineCap="round";
   const drawOne=(ox,oy,flipX,flipY)=>{
-    ctx.save();ctx.translate(ox,oy);ctx.scale(flipX,flipY);
+    ctx.save();ctx.translate(ox,oy);ctx.scale(flipX,flipY);ctx.rotate(sh.rot||0);
     if(sh.type==="line"){
       ctx.beginPath();ctx.moveTo(sh.x1-sh.cx,sh.y1-sh.cy);ctx.lineTo(sh.x2-sh.cx,sh.y2-sh.cy);ctx.stroke();
     }else{
-      ctx.rotate(sh.rot||0);const w=sh.w*(sh.scale||1),h=sh.h*(sh.scale||1);
+      const w=sh.w*(sh.scale||1),h=sh.h*(sh.scale||1);
       ctx.beginPath();
       if(sh.type==="ellipse")ctx.ellipse(0,0,w/2,h/2,0,0,7);
       else if(sh.type==="rect")ctx.rect(-w/2,-h/2,w,h);
+      else if(sh.type==="triangle"&&sh.verts){
+        /* segitiga memakai sudut aslinya: siku-siku/terbalik tetap begitu */
+        const s=sh.scale||1;
+        ctx.moveTo(sh.verts[0].x*s,sh.verts[0].y*s);
+        ctx.lineTo(sh.verts[1].x*s,sh.verts[1].y*s);
+        ctx.lineTo(sh.verts[2].x*s,sh.verts[2].y*s);
+        ctx.closePath();
+      }
       else if(sh.type==="triangle"){ctx.moveTo(0,-h/2);ctx.lineTo(w/2,h/2);ctx.lineTo(-w/2,h/2);ctx.closePath();}
       if(S.preset==="blob")ctx.fill();else ctx.stroke();
     }
