@@ -3,69 +3,74 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="dark" />
+<meta name="color-scheme" content="light" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="data:," />
 <title>Hadeco Sketch</title>
 <style>
 :root{
-  --bg:#07130d; --panel:rgba(13,38,27,.92); --panel2:rgba(20,54,38,.92);
-  --line:rgba(140,255,190,.18); --ink:#eafff1; --muted:#a7c9b4;
-  --lime:#8dff57; --green:#22c55e; --deep:#0b3d24; --brown:#c98a4b;
-  --danger:#ff7a6b; --radius:16px;
+  --bg:#f4f4f2; --panel:rgba(255,255,255,.94); --panel2:#ffffff;
+  --line:rgba(24,38,30,.11); --ink:#202723; --muted:#6b766e;
+  --lime:#15803d; --green:#22c55e; --deep:#14532d; --brown:#b07a45;
+  --danger:#dc2626; --radius:16px;
   --bottom-pad:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
 }
 *{box-sizing:border-box}
 html,body{height:100%}
-body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);overflow:hidden}
+body{margin:0;font-family:"Plus Jakarta Sans",Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);overflow:hidden}
 button,input,select{font:inherit;color:inherit}
-button{min-height:36px;min-width:36px;border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:11px;cursor:pointer;padding:6px 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-button:hover{background:rgba(141,255,87,.14)}
-button.active{background:linear-gradient(160deg,#3ddc68,#149a4a);color:#04150a;font-weight:700;border-color:transparent;box-shadow:0 0 14px rgba(80,255,140,.45)}
+button{min-height:36px;min-width:36px;border:1px solid var(--line);background:#ffffff;color:#333d36;border-radius:11px;cursor:pointer;padding:6px 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:500;box-shadow:0 1px 2px rgba(24,38,30,.04)}
+button:hover{background:#eef6f0;border-color:rgba(21,128,61,.28)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid rgba(34,197,94,.65);outline-offset:1px}
+button.active{background:linear-gradient(160deg,#22c55e,#15803d);color:#ffffff;font-weight:700;border-color:transparent;box-shadow:0 4px 14px rgba(22,163,74,.28)}
 button:disabled{opacity:.38;cursor:default;box-shadow:none}
-button svg{width:19px;height:19px;flex:none}
+button svg{width:19px;height:19px;flex:none;stroke-width:1.9}
+.pane button svg{width:16px;height:16px}
 input[type=range]{width:100%;accent-color:var(--lime);min-height:32px;margin:0}
-input[type=text],select{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;min-height:36px;padding:6px 9px}
+input[type=text],select{background:#ffffff;border:1px solid var(--line);border-radius:10px;min-height:36px;padding:6px 9px;color:var(--ink)}
+input[type=text]::placeholder{color:#9aa39c}
 label{font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 label output{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
 #app{display:flex;flex-direction:column;height:100dvh;padding-bottom:var(--bottom-pad);
   background:
-   radial-gradient(900px 420px at 12% -10%,rgba(74,222,128,.35),transparent 60%),
-   radial-gradient(1000px 500px at 88% -12%,rgba(45,212,191,.28),transparent 60%),
-   radial-gradient(700px 380px at 55% 115%,rgba(141,255,87,.16),transparent 60%),
-   linear-gradient(165deg,#0a2417,#06120c 55%,#0a1f14)}
+   radial-gradient(900px 420px at 12% -10%,rgba(34,197,94,.07),transparent 60%),
+   radial-gradient(1000px 500px at 88% -12%,rgba(45,212,191,.05),transparent 60%),
+   linear-gradient(165deg,#f7f7f5,#f1f1ee 55%,#f5f5f3)}
 /* ---------- top bar ---------- */
-#topbar{display:flex;align-items:center;gap:8px;padding:8px 10px;flex-wrap:wrap;background:linear-gradient(180deg,rgba(16,52,34,.95),rgba(10,36,24,.9));border-bottom:1px solid var(--line);z-index:30}
+#topbar{display:flex;align-items:center;gap:8px;padding:8px 10px;flex-wrap:wrap;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);z-index:30}
 .brand{display:flex;align-items:center;gap:9px;margin-right:4px}
-.brand .mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(150deg,#a7ff6e,#16a34a 60%,#0b5c33);display:grid;place-items:center;box-shadow:0 0 16px rgba(100,255,150,.5)}
+.brand .mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(150deg,#a7ff6e,#16a34a 60%,#0b5c33);display:grid;place-items:center;box-shadow:0 4px 14px rgba(22,163,74,.30)}
 .brand .mark svg{width:22px;height:22px}
 .brand b{font-size:16px;letter-spacing:.2px;white-space:nowrap}
 .brand b span{color:var(--lime)}
 .brand small{display:block;font-size:10.5px;color:var(--muted);font-weight:400}
 #docName{width:176px;background:transparent;border-color:transparent;font-weight:600}
-#docName:focus{background:rgba(0,0,0,.35);border-color:var(--line)}
+#docName:focus{background:#ffffff;border-color:var(--line)}
 .topgroup{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .topgroup .sep{width:1px;height:26px;background:var(--line);margin:0 2px}
 #zoomLabel{min-width:58px;text-align:center;font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)}
 /* ---------- workspace ---------- */
 #workspace{flex:1;display:flex;min-height:0;position:relative;overflow:hidden}
 #tools{width:58px;flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 7px;background:var(--panel);border-right:1px solid var(--line);z-index:20;overflow-y:auto}
-#tools button{width:44px;height:44px;border-radius:13px;padding:0}
+#tools button{width:44px;height:44px;border-radius:13px;padding:0;color:#47524b}
+#tools button.active{color:#ffffff}
 #tools .toolsep{width:30px;height:1px;background:var(--line);margin:3px 0;flex:none}
 #tools .mini{font-size:9.5px;color:var(--muted);text-align:center;line-height:1.25}
-#colorChip{width:40px;height:40px;border-radius:50%;border:3px solid rgba(255,255,255,.75);padding:0;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+#colorChip{width:40px;height:40px;border-radius:50%;border:3px solid #ffffff;outline:1px solid rgba(24,38,30,.22);padding:0;box-shadow:0 2px 8px rgba(24,38,30,.22)}
 #stage{flex:1;position:relative;min-width:0;overflow:hidden;
   background:
-   radial-gradient(800px 340px at 20% 0%,rgba(110,255,170,.14),transparent 65%),
-   radial-gradient(700px 420px at 90% 100%,rgba(45,212,191,.12),transparent 65%),
-   repeating-linear-gradient(115deg,rgba(255,255,255,.016) 0 2px,transparent 2px 26px),
-   linear-gradient(160deg,#10281b,#08170f)}
+   radial-gradient(800px 340px at 20% 0%,rgba(34,197,94,.05),transparent 65%),
+   repeating-linear-gradient(115deg,rgba(24,38,30,.022) 0 2px,transparent 2px 26px),
+   linear-gradient(160deg,#ececea,#e6e7e3)}
 #display{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 #cursorRing{position:absolute;border:1.5px solid rgba(20,40,28,.85);outline:1px solid rgba(255,255,255,.8);border-radius:50%;pointer-events:none;display:none;transform:translate(-50%,-50%);z-index:5}
-#shapeHint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(6,26,16,.92);border:1px solid var(--line);color:var(--ink);padding:8px 14px;border-radius:999px;font-size:13px;display:none;z-index:6;white-space:nowrap;max-width:94%}
+#shapeHint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(255,255,255,.96);border:1px solid var(--line);color:var(--ink);padding:8px 14px;border-radius:999px;font-size:13px;display:none;z-index:6;white-space:nowrap;max-width:94%;box-shadow:0 8px 24px rgba(24,38,30,.14)}
 #quickToggle{position:relative}
 #quickToggle svg{transform:translateY(-4px)}
-#quickSizeLabel{position:absolute;right:2px;bottom:2px;min-width:20px;padding:1px 4px;border-radius:999px;background:var(--lime);color:#04150a;font-size:9.5px;font-weight:800;line-height:1.35;text-align:center;font-variant-numeric:tabular-nums;pointer-events:none}
-#quickbar{position:absolute;left:10px;top:180px;z-index:6;display:none;flex-direction:column;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;width:176px;backdrop-filter:blur(8px);box-shadow:0 14px 36px rgba(0,0,0,.45)}
+#quickSizeLabel{position:absolute;right:2px;bottom:2px;min-width:20px;padding:1px 4px;border-radius:999px;background:#16a34a;color:#ffffff;font-size:9.5px;font-weight:800;line-height:1.35;text-align:center;font-variant-numeric:tabular-nums;pointer-events:none}
+#quickbar{position:absolute;left:10px;top:180px;z-index:6;display:none;flex-direction:column;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;width:176px;backdrop-filter:blur(8px);box-shadow:0 14px 36px rgba(24,38,30,.16)}
 #quickbar.open{display:flex}
 #quickbar .qhead{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;letter-spacing:.3px;color:var(--lime);text-transform:uppercase}
 #quickClose{min-height:28px;min-width:28px;padding:0;border-radius:8px;font-size:15px;line-height:1}
@@ -85,48 +90,70 @@ label output{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
 .preset{text-align:left;justify-content:flex-start;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 11px;border-radius:13px}
 .preset b{font-size:13.5px}
 .preset small{color:var(--muted);font-size:11px;line-height:1.35}
-.preset.active small{color:#0a2e18}
+.preset.active small{color:rgba(255,255,255,.88)}
 .preset .stroke{width:100%;height:14px}
 .btnrow{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-.btnrow button{flex:1;font-size:12.5px;white-space:nowrap}
+.btnrow button{flex:1;font-size:12.5px;white-space:normal;min-width:0;line-height:1.3}
+#pane-glyph .btnrow button{font-size:12px;padding:6px 5px}
+#btnGlyphDone{flex:1.35}
 select{width:100%}
 /* color */
 #wheelWrap{display:flex;gap:12px;align-items:center}
-#wheel{width:168px;height:168px;border-radius:50%;cursor:crosshair;touch-action:none;flex:none;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+#wheel{width:168px;height:168px;border-radius:50%;cursor:crosshair;touch-action:none;flex:none;box-shadow:0 4px 18px rgba(24,38,30,.20)}
 #wheelSide{flex:1;min-width:0}
-#swatchBig{height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.7);margin-bottom:8px}
+#swatchBig{height:44px;border-radius:12px;border:1px solid rgba(24,38,30,.20);margin-bottom:8px}
 #hexInput{width:100%;text-transform:uppercase}
 .swatches{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
-.swatches button{width:34px;height:34px;min-width:34px;padding:0;border-radius:10px;border:2px solid rgba(255,255,255,.35)}
+.swatches button{width:34px;height:34px;min-width:34px;padding:0;border-radius:10px;border:1px solid rgba(24,38,30,.18);box-shadow:none}
 /* layers */
 #layerList{display:flex;flex-direction:column;gap:7px}
-.layer{border:1px solid var(--line);border-radius:13px;padding:8px 9px;background:rgba(255,255,255,.04);cursor:pointer}
-.layer.active{border-color:var(--lime);background:rgba(141,255,87,.12);box-shadow:0 0 0 1px var(--lime) inset}
+.layer{border:1px solid var(--line);border-radius:13px;padding:8px 9px;background:#fbfbfa;cursor:pointer}
+.layer.active{border-color:rgba(21,128,61,.55);background:#eef7f0;box-shadow:0 0 0 1px rgba(21,128,61,.45) inset}
 .layer .lrow{display:flex;align-items:center;gap:7px}
 .layer canvas.thumb{width:46px;height:34px;border-radius:6px;background:repeating-conic-gradient(#cfd8d2 0 25%,#fff 0 50%) 0 0/12px 12px;border:1px solid rgba(0,0,0,.3);flex:none}
 .layer .lname{flex:1;min-width:0;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .layer .lmeta{font-size:11px;color:var(--muted)}
 .layer .lbtns{display:flex;gap:4px;margin-top:7px;flex-wrap:wrap}
 .layer .lbtns button{min-height:32px;min-width:36px;padding:3px 7px;font-size:11.5px;border-radius:9px}
-.layer .lbtns button.on{background:linear-gradient(160deg,#3ddc68,#149a4a);color:#04150a;font-weight:700;border-color:transparent}
+.layer .lbtns button.on{background:linear-gradient(160deg,#22c55e,#15803d);color:#ffffff;font-weight:700;border-color:transparent}
 /* glyph */
+:root{--ref-font:Georgia,'Times New Roman',serif}
 .letters{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.letters button{width:40px;height:40px;font-size:17px;font-family:Georgia,serif}
-#letterInput{width:100%;font-size:18px;text-align:center}
+.letters button{width:40px;height:40px;font-size:18px;font-family:var(--ref-font);position:relative;padding:0}
+.letters button.done{border-color:var(--lime)}
+.letters button.done::after{content:"✓";position:absolute;top:-6px;right:-5px;width:16px;height:16px;border-radius:50%;background:#16a34a;color:#ffffff;font-size:11px;font-weight:800;line-height:16px;font-family:"Segoe UI",system-ui,sans-serif}
+.letters button.drawn:not(.done)::after{content:"";position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:var(--lime)}
+.glyphgroup{margin:10px 0 2px;font-size:11.5px;font-weight:700;letter-spacing:.4px;color:var(--muted);text-transform:uppercase}
+.glyphgroup.hide,.letters.hide{display:none}
+#glyphFilter{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
+#glyphFilter button{flex:1;font-size:12px;padding:5px 4px;white-space:nowrap}
+#glyphNow{display:flex;align-items:center;gap:12px;background:#fbfbfa;border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin:8px 0}
+#glyphNowChar{font-family:var(--ref-font);font-size:52px;line-height:1;min-width:56px;text-align:center}
+#glyphNowMeta{flex:1;min-width:0;font-size:12.5px;color:var(--muted);line-height:1.5}
+#glyphNowMeta b{color:var(--ink);font-size:14px}
+#glyphProgressWrap{height:9px;border-radius:99px;background:rgba(24,38,30,.10);overflow:hidden;margin:6px 0 2px}
+#glyphProgress{height:100%;width:0%;background:linear-gradient(90deg,#22c55e,#a7ff6e)}
+.fontPreview{font-family:var(--ref-font);font-size:24px;line-height:1.35;background:#fbfbfa;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0;word-break:break-word}
+#fontList{height:150px;padding:4px}
+#fontList option{padding:5px 8px;border-radius:7px;font-size:15px}
+#fontSearch,#fontManual{width:100%}
+.checkrow{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--ink);margin:10px 0;cursor:pointer}
+.checkrow input{width:19px;height:19px;accent-color:var(--green);flex:none}
+#letterInput{width:100%;font-size:18px;text-align:center;font-family:var(--ref-font)}
 /* status */
-#statusbar{display:flex;gap:14px;align-items:center;padding:6px 12px;font-size:12px;color:var(--muted);background:rgba(8,28,18,.95);border-top:1px solid var(--line);flex-wrap:wrap;z-index:30}
+#statusbar{display:flex;gap:14px;align-items:center;padding:6px 12px;font-size:12px;color:var(--muted);background:rgba(255,255,255,.94);border-top:1px solid var(--line);flex-wrap:wrap;z-index:30}
 #pressureWrap{display:flex;align-items:center;gap:7px}
-#pressureBar{width:90px;height:8px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+#pressureBar{width:90px;height:8px;border-radius:99px;background:rgba(24,38,30,.10);overflow:hidden}
 #pressureFill{height:100%;width:0%;background:linear-gradient(90deg,#22c55e,#a7ff6e)}
 #statusHint{flex:1;min-width:160px}
 /* modal + toast */
-#modalBack{position:fixed;inset:0;background:rgba(3,12,7,.66);display:none;place-items:center;z-index:60;padding:18px}
+#modalBack{position:fixed;inset:0;background:rgba(32,39,35,.38);backdrop-filter:blur(3px);display:none;place-items:center;z-index:60;padding:18px}
 #modalBack.show{display:grid}
-#modal{background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:22px;max-width:420px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+#modal{background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:22px;max-width:420px;width:100%;box-shadow:0 24px 60px rgba(24,38,30,.22)}
 #modal h2{margin:0 0 8px;font-size:18px}
 #modal p{color:var(--muted);line-height:1.55;font-size:14px}
 #modal .btnrow{margin-top:16px}
-#toast{position:fixed;left:50%;bottom:calc(26px + var(--bottom-pad));transform:translateX(-50%) translateY(16px);background:rgba(6,30,18,.96);border:1px solid var(--lime);color:var(--ink);padding:10px 18px;border-radius:999px;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:70;max-width:92vw;text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(26px + var(--bottom-pad));transform:translateX(-50%) translateY(16px);background:#202723;border:1px solid rgba(255,255,255,.08);color:#f4f7f4;box-shadow:0 12px 32px rgba(24,38,30,.28);padding:10px 18px;border-radius:999px;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:70;max-width:92vw;text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%)}
 @media (max-width:900px){
   #workspace{display:grid;grid-template-columns:52px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
@@ -141,6 +168,8 @@ select{width:100%}
   .topgroup #btnExportJpg .lbl,.topgroup #btnFit .lbl{display:inline;font-size:12px}
   #tools{width:52px}
 }
+.pane::-webkit-scrollbar,#tools::-webkit-scrollbar{width:8px}
+.pane::-webkit-scrollbar-thumb,#tools::-webkit-scrollbar-thumb{background:rgba(24,38,30,.18);border-radius:99px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -148,42 +177,42 @@ select{width:100%}
 <div id="app">
   <header id="topbar">
     <div class="brand">
-      <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#06240f" stroke-width="2.4" stroke-linecap="round"><path d="M4 20c5-1 3-7 7-9 3.4-1.7 3-6 8-7"/><path d="M4 20c1.5.2 3-.3 4-1.4" stroke="#7c4a21"/></svg></div>
+      <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 19.5c4.5-.8 3-6.5 6.8-8.6C14.5 9.2 14.2 5 19 3.8"/><path d="M4.5 19.5c1.4.2 2.8-.3 3.8-1.3"/></svg></div>
       <div><b>Hadeco <span>Sketch</span></b><small>sketsa raster &amp; trace glyph</small></div>
     </div>
     <input id="docName" type="text" value="Sketsa Tanpa Judul" aria-label="Nama dokumen" />
     <div class="topgroup">
-      <button id="btnNew" title="Dokumen baru"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">Baru</span></button>
-      <button id="btnOpen" title="Buka proyek Hadeco Sketch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="lbl">Buka</span></button>
-      <button id="btnSave" title="Simpan proyek (Ctrl+S)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 3h11l5 5v13H5z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/></svg><span class="lbl">Simpan</span></button>
+      <button id="btnNew" title="Dokumen baru"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="3.5"/><path d="M12 8.5v7M8.5 12h7"/></svg><span class="lbl">Baru</span></button>
+      <button id="btnOpen" title="Buka proyek Hadeco Sketch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="lbl">Buka</span></button>
+      <button id="btnSave" title="Simpan proyek (Ctrl+S)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l5 5v13H5z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/></svg><span class="lbl">Simpan</span></button>
       <span class="sep"></span>
-      <button id="btnUndo" title="Urungkan (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 5 4 9l4 4"/><path d="M4 9h9a7 7 0 0 1 0 14h-3"/></svg></button>
-      <button id="btnRedo" title="Ulangi (Ctrl+Y)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m16 5 4 4-4 4"/><path d="M20 9h-9a7 7 0 0 0 0 14h3"/></svg></button>
+      <button id="btnUndo" title="Urungkan (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5 4 9l4 4"/><path d="M4 9h9a7 7 0 0 1 0 14h-3"/></svg></button>
+      <button id="btnRedo" title="Ulangi (Ctrl+Y)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m16 5 4 4-4 4"/><path d="M20 9h-9a7 7 0 0 0 0 14h3"/></svg></button>
       <span class="sep"></span>
       <button id="btnZoomOut" title="Perkecil tampilan">−</button>
       <span id="zoomLabel">100%</span>
       <button id="btnZoomIn" title="Perbesar tampilan">+</button>
-      <button id="btnFit" title="Pas ke layar"><span class="lbl">Pas Layar</span></button>
+      <button id="btnFit" data-icon="expand" title="Pas ke layar"><span class="lbl">Pas Layar</span></button>
       <span class="sep"></span>
-      <button id="btnGlyph" title="Mode Trace Glyph 1000×1200"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V6a3 3 0 0 1 6 0v8a3 3 0 0 0 6 0V5"/><path d="M3 20h18" stroke-dasharray="3 3"/></svg><span class="lbl">Trace Glyph</span></button>
-      <button id="btnExportPng" title="Ekspor PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0 5-5m-5 5-5-5"/><path d="M4 19h16"/></svg><span class="lbl">PNG</span></button>
-      <button id="btnExportJpg" title="Ekspor JPG"><span class="lbl">JPG</span></button>
-      <button id="btnPanel" title="Panel kuas, warna, layer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="7" cy="17" r="2" fill="currentColor"/></svg></button>
+      <button id="btnGlyph" title="Mode Trace Glyph 1000×1200"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18.5v-8a5 5 0 0 1 10 0v8"/><path d="M3.5 18.5h17"/></svg><span class="lbl">Trace Glyph</span></button>
+      <button id="btnExportPng" title="Ekspor PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.5m0 0L7.8 10.3M12 14.5l4.2-4.2"/><path d="M4.5 19.5h15"/></svg><span class="lbl">PNG</span></button>
+      <button id="btnExportJpg" data-icon="download" title="Ekspor JPG"><span class="lbl">JPG</span></button>
+      <button id="btnPanel" title="Panel kuas, warna, layer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M14.5 5v14"/></svg></button>
     </div>
   </header>
 
   <div id="workspace">
     <nav id="tools" aria-label="Alat gambar">
-      <button data-tool="brush" title="Kuas (B)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 3c1.8 1.8 1.6 4.6-.4 6.6L11 16.2 7.8 13l6.6-6.6C16.4 4.4 16.2 1.2 18 3Z"/><path d="M7.8 13c-2 .4-3.4 2-3.8 5.2C6.4 18 8.4 17.4 11 16.2"/></svg></button>
-      <button data-tool="eraser" title="Penghapus (E)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m7 20-3.5-3.5a2 2 0 0 1 0-2.8L14 3.2a2 2 0 0 1 2.8 0l4 4a2 2 0 0 1 0 2.8L13 18"/><path d="M7 20h13M10 11l5 5"/></svg></button>
-      <button data-tool="fill" title="Isi warna / Fill (G)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m12 3 8 8-8 8-8-8z"/><path d="M4 21h16M19 15c1 1.4 1 2.6 0 3.6-1-1-1-2.2 0-3.6Z"/></svg></button>
-      <button data-tool="eyedropper" title="Pipet warna (I) — atau tahan Alt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m14 5 5 5L9.5 19.5a2.1 2.1 0 0 1-3 0L4 17a2.1 2.1 0 0 1 0-3z"/><path d="m12 7 5 5M4 21c1-1 2.4-1 3.4 0"/></svg></button>
+      <button data-tool="brush" title="Kuas (B)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.12 2.12 0 0 1 3 3L8 19l-4 1z"/><path d="M14.5 6.5l3 3"/></svg></button>
+      <button data-tool="eraser" title="Penghapus (E)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 20-3.2-3.2a2 2 0 0 1 0-2.8L14 3.8a2 2 0 0 1 2.8 0l3.4 3.4a2 2 0 0 1 0 2.8L13 20"/><path d="M7 20h13"/></svg></button>
+      <button data-tool="fill" title="Isi warna / Fill (G)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11.5 12.5 4l7.5 7.5-7.5 7.5z"/><path d="M4 21h11"/><path d="M19.5 15.5c.9 1.2.9 2.4 0 3.3-.9-.9-.9-2.1 0-3.3z"/></svg></button>
+      <button data-tool="eyedropper" title="Pipet warna (I) — atau tahan Alt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 4.5 5 5L10 19H5v-5z"/><path d="m12.5 6.5 5 5"/></svg></button>
       <div class="toolsep"></div>
-      <button data-tool="select" title="Seleksi &amp; pindah/skala (V)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 3"><rect x="4" y="5" width="16" height="14" rx="1"/></svg></button>
-      <button data-tool="pan" title="Geser kanvas (H) — atau tahan Space"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 12V6a1.6 1.6 0 0 1 3.2 0V5a1.6 1.6 0 0 1 3.2 0v1a1.6 1.6 0 0 1 3.2 0v6c0 5-3 8-7.1 8S5 17.5 4 13.6L3 9.8c-.2-1.2 1.4-1.9 2.2-.9L8 12Z"/></svg></button>
-      <button data-tool="zoom" title="Zoom (Z) — Alt untuk perkecil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 7.5v6M7.5 10.5h6"/></svg></button>
+      <button data-tool="select" title="Seleksi &amp; pindah/skala (V)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="1.5" stroke-dasharray="4 3"/></svg></button>
+      <button data-tool="pan" title="Geser kanvas (H) — atau tahan Space"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v17M3.5 12h17"/><path d="m8.5 7 3.5-3.5L15.5 7M8.5 17l3.5 3.5 3.5-3.5M7 8.5 3.5 12 7 15.5M17 8.5l3.5 3.5-3.5 3.5"/></svg></button>
+      <button data-tool="zoom" title="Zoom (Z) — Alt untuk perkecil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 7.8v5.4M7.8 10.5h5.4"/></svg></button>
       <div class="toolsep"></div>
-      <button id="quickToggle" aria-expanded="false" aria-controls="quickbar" title="Adjust kuas — klik untuk buka/tutup" aria-label="Adjust kuas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="7" cy="17" r="2" fill="currentColor"/></svg><span id="quickSizeLabel">34</span></button>
+      <button id="quickToggle" aria-expanded="false" aria-controls="quickbar" title="Adjust kuas — klik untuk buka/tutup" aria-label="Adjust kuas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17.5 7H20M4 12h3M11.5 12H20M4 17h11M19.5 17H20"/><circle cx="15" cy="7" r="2.2" fill="#ffffff"/><circle cx="9" cy="12" r="2.2" fill="#ffffff"/><circle cx="17" cy="17" r="2.2" fill="#ffffff"/></svg><span id="quickSizeLabel">34</span></button>
       <div class="mini">adjust</div>
       <div class="toolsep"></div>
       <button id="colorChip" title="Warna aktif — klik untuk panel warna" aria-label="Warna aktif"></button>
@@ -207,10 +236,10 @@ select{width:100%}
 
     <aside id="panel">
       <div id="tabs" role="tablist">
-        <button data-tab="brush" class="active">Kuas</button>
-        <button data-tab="color">Warna</button>
-        <button data-tab="layers">Layer</button>
-        <button data-tab="glyph">Glyph</button>
+        <button data-tab="brush" class="active" data-icon="brush">Kuas</button>
+        <button data-tab="color" data-icon="droplet">Warna</button>
+        <button data-tab="layers" data-icon="layers">Layer</button>
+        <button data-tab="glyph" data-icon="glyph">Glyph</button>
       </div>
 
       <div class="pane show" id="pane-brush">
@@ -229,8 +258,8 @@ select{width:100%}
         <div class="ctl"><label>Toleransi Fill <output id="fillTolOut"></output></label><input id="fillTol" type="range" min="0" max="120"></div>
         <h3>Panduan Gambar</h3>
         <div class="btnrow">
-          <button id="btnGuides">Guides</button>
-          <button id="btnGrid">Grid</button>
+          <button id="btnGuides" data-icon="guides">Guides</button>
+          <button id="btnGrid" data-icon="grid">Grid</button>
         </div>
         <div class="ctl"><label>Simetri</label>
           <select id="symmetry">
@@ -263,14 +292,14 @@ select{width:100%}
       <div class="pane" id="pane-layers">
         <h3>Layer</h3>
         <div class="btnrow">
-          <button id="btnLayerAdd">+ Tambah</button>
-          <button id="btnLayerDup">Duplikat</button>
-          <button id="btnLayerDel">Hapus</button>
+          <button id="btnLayerAdd" data-icon="plus">Tambah</button>
+          <button id="btnLayerDup" data-icon="copy">Duplikat</button>
+          <button id="btnLayerDel" data-icon="trash">Hapus</button>
         </div>
         <div class="btnrow">
-          <button id="btnLayerUp">↑ Naik</button>
-          <button id="btnLayerDown">↓ Turun</button>
-          <button id="btnLayerMerge">Gabung ke Bawah</button>
+          <button id="btnLayerUp" data-icon="arrowUp">Naik</button>
+          <button id="btnLayerDown" data-icon="arrowDown">Turun</button>
+          <button id="btnLayerMerge" data-icon="merge">Gabung ke Bawah</button>
         </div>
         <div class="ctl"><label>Opasitas layer aktif <output id="layerOpacityOut"></output></label><input id="layerOpacity" type="range" min="0" max="100"></div>
         <div class="ctl"><label>Blend mode layer aktif</label>
@@ -284,26 +313,69 @@ select{width:100%}
           </select>
         </div>
         <div id="layerList"></div>
-        <div class="btnrow"><button id="btnClearLayer">Bersihkan Layer Aktif</button></div>
+        <div class="btnrow"><button id="btnClearLayer" data-icon="eraser">Bersihkan Layer Aktif</button></div>
         <p class="hint"><b>Alpha</b> = alpha lock (hanya mengecat piksel yang sudah ada). <b>Clip</b> = clipping mask ke layer di bawahnya. <b>Ref</b> = reference layer untuk pipet &amp; Fill. <b>Kunci</b> = tidak bisa digambar.</p>
       </div>
 
       <div class="pane" id="pane-glyph">
         <h3>Mode Trace Glyph</h3>
-        <p class="hint">Template <b>1000×1200</b> dengan guides ascender, cap, x-height, baseline, dan descender. Huruf contoh samar ada di layer referensi terkunci — trace di layer di atasnya pakai Hadeco Monoline.</p>
-        <div class="btnrow"><button id="btnGlyph2">Aktifkan Trace Glyph</button></div>
-        <h3>Huruf Contoh</h3>
-        <div class="letters" id="letterGrid"></div>
-        <div class="ctl"><label>Atau ketik huruf sendiri</label><input id="letterInput" type="text" maxlength="2" value="n"></div>
-        <div class="btnrow"><button id="btnLetterApply">Pasang Huruf Contoh</button></div>
+        <p class="hint">Template <b>1000×1200</b> lengkap <b>94 karakter</b>: huruf besar, huruf kecil, angka, dan simbol. Huruf contoh samar ada di layer referensi terkunci — trace di layer di atasnya pakai Hadeco Monoline. Gambar tiap glyph tersimpan sendiri-sendiri saat kamu pindah karakter.</p>
+        <div class="btnrow"><button id="btnGlyph2" data-icon="glyph">Aktifkan Trace Glyph</button></div>
+
+        <h3>Font Referensi (Semua Glyph)</h3>
+        <p class="hint">Pilih satu font, langsung berlaku untuk <b>semua 94 glyph</b> — bukan satu per satu. Ganti font A ke font B kapan saja, contoh huruf dan grid di bawah ikut berubah.</p>
+        <div class="fontPreview" id="fontPreview">AaBbGgQq 1234567890 &amp;@?</div>
+        <p class="hint" id="fontCurrent">Font aktif: <b>Georgia</b></p>
+        <div class="btnrow"><button id="btnLoadLocalFonts" data-icon="font">Muat Font dari PC Ini</button></div>
+        <p class="hint" id="fontStatus">Memuat font dari PC memakai izin browser (Local Font Access). Kalau browser/aplikasi tidak mendukung atau izin ditolak, pakai nama font manual atau upload file font di bawah.</p>
+        <div class="ctl"><label>Cari font</label><input id="fontSearch" type="text" placeholder="Ketik nama font, mis. Arial, Garamond…"></div>
+        <div class="ctl"><label id="fontListLabel">Pilihan font umum</label>
+          <select id="fontList" size="8" aria-label="Pilihan font referensi"></select>
+        </div>
+        <div class="ctl"><label>Atau ketik nama font yang terinstal di PC</label><input id="fontManual" type="text" placeholder="Mis. Playfair Display"></div>
+        <div class="btnrow">
+          <button id="btnFontManual" data-icon="check">Pakai Font Ini</button>
+          <button id="btnFontUpload" data-icon="upload">Upload File Font…</button>
+        </div>
+        <p class="hint">Upload menerima <b>.ttf, .otf, .woff, .woff2</b> dari PC kamu, dimuat langsung sebagai referensi semua glyph.</p>
+        <div class="ctl"><label>Kepekatan huruf contoh <output id="refOpacityOut"></output></label><input id="refOpacity" type="range" min="5" max="80"></div>
+        <div class="ctl"><label>Ukuran huruf contoh <output id="refScaleOut"></output></label><input id="refScale" type="range" min="50" max="125"></div>
+
+        <h3>Karakter Glyph</h3>
+        <div id="glyphNow">
+          <div id="glyphNowChar">n</div>
+          <div id="glyphNowMeta"><b id="glyphNowName">huruf kecil n</b><br><span id="glyphNowCode">U+006E · 40 dari 94</span></div>
+        </div>
+        <div class="btnrow">
+          <button id="btnGlyphPrev" data-icon="chevL">Sebelum</button>
+          <button id="btnGlyphDone" data-icon="check">Tandai Selesai</button>
+          <button id="btnGlyphNext" data-icon="chevR">Berikutnya</button>
+        </div>
+        <div id="glyphProgressWrap"><div id="glyphProgress"></div></div>
+        <p class="hint" id="glyphProgressText">0 dari 94 selesai · 0 sudah digambar</p>
+        <div id="glyphFilter">
+          <button data-gfilter="all" class="active">Semua</button>
+          <button data-gfilter="upper">A–Z</button>
+          <button data-gfilter="lower">a–z</button>
+          <button data-gfilter="digit">0–9</button>
+          <button data-gfilter="symbol">Simbol</button>
+        </div>
+        <div id="letterGrid"></div>
+        <p class="hint">Klik karakter untuk trace. Titik hijau = sudah digambar, tanda ✓ = selesai.</p>
+        <div class="ctl"><label>Karakter lain di luar 94 (mis. é, ñ, €)</label><input id="letterInput" type="text" maxlength="2" value="n"></div>
+        <div class="btnrow"><button id="btnLetterApply" data-icon="check">Pasang Karakter Ini</button></div>
+
         <h3>Ekspor Glyph</h3>
         <div class="ctl"><label>Latar ekspor glyph</label>
           <select id="glyphBg">
-            <option value="transparent">Transparan (tanpa referensi &amp; guides)</option>
+            <option value="transparent">Transparan (tanpa latar &amp; guides)</option>
             <option value="white">Putih</option>
           </select>
         </div>
-        <div class="btnrow"><button id="btnExportGlyph">Ekspor PNG Glyph</button></div>
+        <label class="checkrow"><input id="glyphIncludeRef" type="checkbox"> Sertakan huruf contoh font referensi saat ekspor</label>
+        <div class="btnrow"><button id="btnExportGlyph" data-icon="download">Ekspor PNG Glyph Ini</button></div>
+        <div class="btnrow"><button id="btnExportAllGlyphs" data-icon="archive">Ekspor Semua Glyph Tergambar (ZIP)</button></div>
+        <p class="hint">Huruf contoh tidak ikut ekspor kecuali kotak di atas dicentang.</p>
         <h3>Dokumen Baru</h3>
         <div class="btnrow">
           <button data-newdoc="1600x1200">1600×1200</button>
@@ -331,6 +403,7 @@ select{width:100%}
 </div></div>
 <div id="toast" role="status"></div>
 <input id="fileInput" type="file" accept=".json,.hadecosketch,application/json" hidden>
+<input id="fontFileInput" type="file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" hidden>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -352,9 +425,28 @@ const S={
   docW:1600,docH:1200,layers:[],activeId:null,tool:"brush",preset:"monoline",
   size:34,opacity:100,stream:72,streamP:65,stab:45,curve:100,taperStart:2,taperEnd:2,fillTol:32,
   color:{h:0,s:0,v:.1},recent:[],guides:false,grid:false,symmetry:"off",
-  view:{scale:.5,ox:0,oy:0},glyphMode:false,letter:"n",spaceDown:false,altDown:false
+  view:{scale:.5,ox:0,oy:0},glyphMode:false,letter:"n",spaceDown:false,altDown:false,
+  glyphSet:{},doneGlyphs:new Set(),glyphFilter:"all",
+  refFont:{family:"Georgia",source:"umum",label:"Georgia"},refFontData:null,
+  localFonts:null,refOpacity:34,refScale:100
 };
 const GLYPH={w:1000,h:1200,asc:180,cap:260,xh:430,base:820,desc:1020};
+/* 94 karakter Basic Latin: A-Z, a-z, 0-9, 32 simbol */
+const GLYPH_GROUPS=[
+  {key:"upper",label:"Huruf Besar A–Z",chars:"ABCDEFGHIJKLMNOPQRSTUVWXYZ"},
+  {key:"lower",label:"Huruf Kecil a–z",chars:"abcdefghijklmnopqrstuvwxyz"},
+  {key:"digit",label:"Angka 0–9",chars:"0123456789"},
+  {key:"symbol",label:"Simbol (32)",chars:"!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~"}
+];
+const GLYPH_CHARS=GLYPH_GROUPS.map(g=>g.chars).join("").split("");
+const SYMBOL_NAMES={"!":"tanda seru","\"":"tanda kutip ganda","#":"pagar / hash","$":"dolar","%":"persen","&":"ampersand","'":"apostrof / kutip tunggal","(":"kurung buka",")":"kurung tutup","*":"bintang / asterisk","+":"tambah",",":"koma","-":"strip / minus",".":"titik","/":"garis miring",":":"titik dua",";":"titik koma","<":"lebih kecil","=":"sama dengan",">":"lebih besar","?":"tanda tanya","@":"at / arobaz","[":"kurung siku buka","\\":"garis miring terbalik","]":"kurung siku tutup","^":"caret","_":"garis bawah","`":"backtick","{":"kurung kurawal buka","|":"garis tegak","}":"kurung kurawal tutup","~":"tilde"};
+function glyphName(ch){
+  if(ch>="A"&&ch<="Z")return "huruf besar "+ch;
+  if(ch>="a"&&ch<="z")return "huruf kecil "+ch;
+  if(ch>="0"&&ch<="9")return "angka "+ch;
+  return SYMBOL_NAMES[ch]||("karakter "+ch);
+}
+function glyphCode(ch){return "U+"+ch.codePointAt(0).toString(16).toUpperCase().padStart(4,"0");}
 
 const display=$("display"),dctx=display.getContext("2d");
 const docCanvas=document.createElement("canvas");
@@ -424,14 +516,20 @@ function drawWheel(){
 
 /* ---------- history ---------- */
 function snapshot(){
+  /* glyphSet disimpan dangkal: kanvas tersimpan tidak pernah diubah di tempat
+     (selalu di-clone saat simpan/muat glyph), jadi undo tetap ringan. */
   return {docW:S.docW,docH:S.docH,glyphMode:S.glyphMode,letter:S.letter,activeId:S.activeId,
+    glyphSet:{...S.glyphSet},doneGlyphs:[...S.doneGlyphs],
     layers:S.layers.map(l=>({...l,canvas:cloneCanvas(l.canvas)}))};
 }
 function restore(snap){
   S.docW=snap.docW;S.docH=snap.docH;S.glyphMode=snap.glyphMode;S.letter=snap.letter;
+  S.glyphSet={...(snap.glyphSet||{})};S.doneGlyphs=new Set(snap.doneGlyphs||[]);
   S.layers=snap.layers.map(l=>({...l,canvas:cloneCanvas(l.canvas)}));
   S.activeId=snap.activeId;stroke=null;selection=null;
-  syncDocSize();renderLayerList();syncGlyphUI();render();
+  syncDocSize();
+  if(S.glyphMode)drawReferenceLetter(); /* font referensi aktif tetap dipakai */
+  renderLayerList();syncGlyphUI();render();
 }
 function pushHistory(){
   undoStack.push(snapshot());if(undoStack.length>28)undoStack.shift();
@@ -518,12 +616,12 @@ function render(){
   compositeInto(docCanvas.getContext("2d"),{});
   const {scale,ox,oy}=S.view;
   dctx.save();
-  dctx.shadowColor="rgba(0,0,0,.55)";dctx.shadowBlur=26;dctx.shadowOffsetY=8;
+  dctx.shadowColor="rgba(24,38,30,.22)";dctx.shadowBlur=26;dctx.shadowOffsetY=8;
   dctx.fillStyle="#ffffff";dctx.fillRect(ox,oy,S.docW*scale,S.docH*scale);
   dctx.restore();
   dctx.imageSmoothingEnabled=scale<2;
   dctx.drawImage(docCanvas,ox,oy,S.docW*scale,S.docH*scale);
-  dctx.strokeStyle="rgba(141,255,87,.5)";dctx.lineWidth=1;
+  dctx.strokeStyle="rgba(21,128,61,.40)";dctx.lineWidth=1;
   dctx.strokeRect(ox,oy,S.docW*scale,S.docH*scale);
   drawOverlays(scale,ox,oy);
   $("zoomLabel").textContent=Math.round(scale*100)+"%";
@@ -544,7 +642,7 @@ function drawOverlays(scale,ox,oy){
   }
   if(S.glyphMode){
     const lines=[[GLYPH.asc,"ascender","#38bdf8"],[GLYPH.cap,"cap","#a78bfa"],[GLYPH.xh,"x-height","#f59e0b"],[GLYPH.base,"baseline","#22c55e"],[GLYPH.desc,"descender","#f472b6"]];
-    dctx.font="600 12px 'Segoe UI',sans-serif";
+    dctx.font="600 12px 'Plus Jakarta Sans',Inter,system-ui,sans-serif";
     for(const [y,label,col] of lines){
       dctx.strokeStyle=col;dctx.globalAlpha=.75;dctx.setLineDash(y===GLYPH.base?[]:[8,6]);
       dctx.lineWidth=y===GLYPH.base?2:1.2;dctx.beginPath();
@@ -560,9 +658,9 @@ function drawOverlays(scale,ox,oy){
     const {x,y,w,h}=selection;
     dctx.strokeStyle="#0b3d24";dctx.lineWidth=2.4;dctx.setLineDash([8,5]);
     dctx.strokeRect(X(x),Y(y),w*scale,h*scale);
-    dctx.strokeStyle="#8dff57";dctx.lineWidth=1.4;
+    dctx.strokeStyle="#16a34a";dctx.lineWidth=1.4;
     dctx.strokeRect(X(x),Y(y),w*scale,h*scale);dctx.setLineDash([]);
-    dctx.fillStyle="#8dff57";dctx.strokeStyle="#0b3d24";dctx.lineWidth=1.4;
+    dctx.fillStyle="#ffffff";dctx.strokeStyle="#15803d";dctx.lineWidth=1.4;
     for(const [hx,hy] of [[x,y],[x+w,y],[x,y+h],[x+w,y+h]]){
       dctx.beginPath();dctx.rect(X(hx)-6,Y(hy)-6,12,12);dctx.fill();dctx.stroke();
     }
@@ -1256,7 +1354,7 @@ function showModal(title,text,okLabel,onOk,withInput){
   if(withInput){
     if(!input){
       input=document.createElement("input");input.id="modalInput";input.type="text";
-      input.style.cssText="width:100%;margin-top:12px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;min-height:40px;padding:8px 11px";
+      input.style.cssText="width:100%;margin-top:12px;background:#ffffff;color:var(--ink);border:1px solid var(--line);border-radius:10px;min-height:40px;padding:8px 11px";
       $("modalText").after(input);
     }
     input.style.display="block";input.value=renameTarget||"";
@@ -1290,75 +1388,347 @@ function switchTab(name){
   document.querySelectorAll("#tabs [data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));
   document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("show",p.id==="pane-"+name));
 }
-document.querySelectorAll("#tabs [data-tab]").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
+document.querySelectorAll("#tabs [data-tab]").forEach(b=>b.addEventListener("click",()=>{switchTab(b.dataset.tab);openPanelMobile();setTimeout(resizeDisplay,30);}));
 function openPanelMobile(){if(window.innerWidth<=900)$("panel").classList.remove("collapsed");}
 $("btnPanel").addEventListener("click",()=>{const p=$("panel");p.classList.toggle("collapsed");setTimeout(()=>{resizeDisplay();},30);});
 
-/* ---------- glyph mode ---------- */
-function drawReferenceLetter(){
-  let ref=S.layers.find(l=>l.reference&&l.name.startsWith("Referensi"));
-  if(!ref)return;
-  const ctx=ref.canvas.getContext("2d");
-  ctx.clearRect(0,0,S.docW,S.docH);
+/* ---------- glyph mode: 94 karakter + font referensi global ---------- */
+function isRefLayer(l){return !!l.isGlyphRef||(l.reference&&l.name.startsWith("Referensi"));}
+function makeRefLayer(){
+  const ref=newLayer("Referensi Huruf");
+  ref.reference=true;ref.locked=true;ref.isGlyphRef=true;
+  return ref;
+}
+function refFamilyCss(){
+  const fam=String(S.refFont.family||"Georgia").replace(/["\\;]/g,"").trim()||"Georgia";
+  return '"'+fam+'",Georgia,serif';
+}
+function drawReferenceOn(ctx,ch,w,h){
   ctx.save();
-  ctx.fillStyle="rgba(90,130,110,.34)";
-  ctx.textAlign="center";ctx.textBaseline="alphabetic";
-  ctx.font="730px Georgia,'Times New Roman',serif";
-  ctx.fillText(S.letter,S.docW/2,GLYPH.base);
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle="rgba(90,130,110,"+(S.refOpacity/100)+")";
+  ctx.textAlign="left";ctx.textBaseline="alphabetic";
+  let size=730*(S.refScale/100)*(h/GLYPH.h);
+  ctx.font="400 "+size+"px "+refFamilyCss();
+  const maxW=w-200;
+  const measured=ctx.measureText(ch).width;
+  if(measured>maxW&&measured>0){
+    size*=maxW/measured;
+    ctx.font="400 "+size+"px "+refFamilyCss();
+  }
+  const m=ctx.measureText(ch);
+  let x=w/2-m.width/2;
+  if(typeof m.actualBoundingBoxLeft==="number"&&typeof m.actualBoundingBoxRight==="number")
+    x=w/2-(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2;
+  ctx.fillText(ch,x,GLYPH.base*(h/GLYPH.h));
   ctx.restore();
+}
+function drawReferenceLetter(){
+  const ref=S.layers.find(isRefLayer);
+  if(!ref)return;
+  drawReferenceOn(ref.canvas.getContext("2d"),S.letter,S.docW,S.docH);
+}
+function layerHasInk(layer,isBg){
+  const ctx=layer.canvas.getContext("2d");
+  let data;
+  try{data=ctx.getImageData(0,0,layer.canvas.width,layer.canvas.height).data;}
+  catch(e){return false;}
+  const step=16*4;
+  for(let i=0;i<data.length;i+=step){
+    if(isBg){
+      if(data[i+3]>10&&(data[i]<242||data[i+1]<242||data[i+2]<242))return true;
+    }else if(data[i+3]>10)return true;
+  }
+  return false;
+}
+function glyphLayersDrawn(layers){
+  return layers.some((l,i)=>layerHasInk(l,i===0&&l.name==="Latar"));
+}
+function saveCurrentGlyph(){
+  if(!S.glyphMode)return;
+  const layers=S.layers.filter(l=>!isRefLayer(l))
+    .map(l=>({...l,canvas:cloneCanvas(l.canvas)}));
+  const drawn=glyphLayersDrawn(layers);
+  if(drawn||S.glyphSet[S.letter])S.glyphSet[S.letter]={layers,drawn};
+}
+function loadGlyphLayers(ch){
+  const entry=S.glyphSet[ch];
+  if(entry&&entry.layers&&entry.layers.length){
+    S.layers=entry.layers.map(l=>({...l,canvas:cloneCanvas(l.canvas)}));
+    const insertAt=(S.layers[0]&&S.layers[0].name==="Latar")?1:0;
+    S.layers.splice(insertAt,0,makeRefLayer());
+  }else{
+    const bg=newLayer("Latar","#ffffff");
+    const trace=newLayer("Trace Glyph");
+    S.layers=[bg,makeRefLayer(),trace];
+  }
+  const trace=S.layers.find(l=>l.name.startsWith("Trace"))||
+    [...S.layers].reverse().find(l=>!isRefLayer(l));
+  S.activeId=trace.id;
 }
 function enterGlyphMode(){
   pushHistory();
-  const oldW=S.docW,oldH=S.docH;
-  S.docW=GLYPH.w;S.docH=GLYPH.h;S.glyphMode=true;
-  for(const layer of S.layers){
-    const nc=makeCanvas(S.docW,S.docH);
-    nc.getContext("2d").drawImage(layer.canvas,(S.docW-oldW)/2,(S.docH-oldH)/2);
-    layer.canvas=nc;
+  const alreadyGlyphSized=S.docW===GLYPH.w&&S.docH===GLYPH.h&&
+    S.layers.some(isRefLayer)&&S.layers.some(l=>l.name.startsWith("Trace"));
+  S.glyphMode=true;
+  if(alreadyGlyphSized){
+    const ref=S.layers.find(isRefLayer);
+    ref.reference=true;ref.locked=true;ref.isGlyphRef=true;ref.visible=true;
+    const trace=S.layers.find(l=>l.name.startsWith("Trace"));
+    if(trace)S.activeId=trace.id;
+  }else if(S.glyphSet[S.letter]){
+    S.docW=GLYPH.w;S.docH=GLYPH.h;
+    loadGlyphLayers(S.letter);
+  }else{
+    const oldW=S.docW,oldH=S.docH;
+    S.docW=GLYPH.w;S.docH=GLYPH.h;
+    for(const layer of S.layers){
+      const nc=makeCanvas(S.docW,S.docH);
+      nc.getContext("2d").drawImage(layer.canvas,(S.docW-oldW)/2,(S.docH-oldH)/2);
+      layer.canvas=nc;
+    }
+    let ref=S.layers.find(l=>l.name.startsWith("Referensi"));
+    if(!ref){
+      ref=makeRefLayer();
+      const bgIdx=S.layers.findIndex(l=>l.name==="Latar");
+      S.layers.splice(bgIdx+1,0,ref);
+    }
+    ref.reference=true;ref.locked=true;ref.isGlyphRef=true;ref.visible=true;
+    let trace=S.layers.find(l=>l.name.startsWith("Trace"));
+    if(!trace){
+      trace=newLayer("Trace Glyph");
+      S.layers.splice(layerIndex(ref.id)+1,0,trace);
+    }
+    S.activeId=trace.id;
   }
-  let ref=S.layers.find(l=>l.name.startsWith("Referensi"));
-  if(!ref){
-    ref=newLayer("Referensi Huruf");ref.reference=true;ref.locked=true;
-    const bgIdx=S.layers.findIndex(l=>l.name==="Latar");
-    S.layers.splice(bgIdx+1,0,ref);
-  }
-  ref.reference=true;ref.locked=true;ref.visible=true;
-  let trace=S.layers.find(l=>l.name.startsWith("Trace"));
-  if(!trace){
-    trace=newLayer("Trace Glyph");
-    S.layers.splice(layerIndex(ref.id)+1,0,trace);
-  }
-  S.activeId=trace.id;
   drawReferenceLetter();
   if(S.preset==="monoline")S.size=54;
   syncDocSize();syncSliders();renderLayerList();syncGlyphUI();fitView();
-  toast("Mode Trace Glyph aktif: huruf “"+S.letter+"”, trace di layer Trace Glyph");
+  toast("Mode Trace Glyph aktif: “"+S.letter+"” ("+glyphName(S.letter)+"), font referensi "+S.refFont.label+" untuk semua glyph");
 }
 function exitGlyphMode(){
+  saveCurrentGlyph();
   S.glyphMode=false;syncDocSize();syncGlyphUI();render();
-  toast("Mode Trace Glyph mati. Ukuran kanvas tetap "+S.docW+"×"+S.docH);
+  toast("Mode Trace Glyph mati. Gambar glyph tersimpan di set, ukuran kanvas tetap "+S.docW+"×"+S.docH);
+}
+function currentGlyphDrawn(){
+  if(!S.glyphMode)return !!(S.glyphSet[S.letter]&&S.glyphSet[S.letter].drawn);
+  return glyphLayersDrawn(S.layers.filter(l=>!isRefLayer(l)));
 }
 function syncGlyphUI(){
   if(S.glyphMode)closeQuickbar();
   $("btnGlyph").classList.toggle("active",S.glyphMode);
-  $("btnGlyph2").textContent=S.glyphMode?"Matikan Trace Glyph":"Aktifkan Trace Glyph";
+  setBtnLabel("btnGlyph2",S.glyphMode?"Matikan Trace Glyph":"Aktifkan Trace Glyph");
   $("letterInput").value=S.letter;
-  document.querySelectorAll("#letterGrid button").forEach(b=>b.classList.toggle("active",b.textContent===S.letter));
+  const idx=GLYPH_CHARS.indexOf(S.letter);
+  $("glyphNowChar").textContent=S.letter;
+  $("glyphNowName").textContent=glyphName(S.letter);
+  $("glyphNowCode").textContent=glyphCode(S.letter)+(idx>=0?" · "+(idx+1)+" dari 94":" · karakter khusus");
+  const done=S.doneGlyphs.has(S.letter);
+  setBtnLabel("btnGlyphDone",done?"Selesai — batal":"Tandai Selesai");
+  $("btnGlyphDone").classList.toggle("active",done);
+  const doneCount=GLYPH_CHARS.filter(c=>S.doneGlyphs.has(c)).length;
+  const drawnSet=new Set(GLYPH_CHARS.filter(c=>S.glyphSet[c]&&S.glyphSet[c].drawn));
+  if(idx>=0&&currentGlyphDrawn())drawnSet.add(S.letter);
+  $("glyphProgress").style.width=Math.round(doneCount/94*100)+"%";
+  $("glyphProgressText").textContent=doneCount+" dari 94 selesai · "+drawnSet.size+" sudah digambar";
+  document.querySelectorAll("#letterGrid [data-letter]").forEach(b=>{
+    const ch=b.dataset.letter;
+    b.classList.toggle("active",ch===S.letter);
+    b.classList.toggle("done",S.doneGlyphs.has(ch));
+    b.classList.toggle("drawn",drawnSet.has(ch));
+  });
+  document.querySelectorAll("#letterGrid [data-ggroup]").forEach(el=>{
+    el.classList.toggle("hide",S.glyphFilter!=="all"&&el.dataset.ggroup!==S.glyphFilter);
+  });
+  document.querySelectorAll("#glyphFilter [data-gfilter]").forEach(b=>
+    b.classList.toggle("active",b.dataset.gfilter===S.glyphFilter));
+  $("refOpacity").value=S.refOpacity;
+  $("refOpacityOut").textContent=S.refOpacity+"%";
+  $("refScale").value=S.refScale;
+  $("refScaleOut").textContent=S.refScale+"%";
+  $("fontCurrent").innerHTML="Font aktif untuk semua glyph: <b></b>";
+  $("fontCurrent").querySelector("b").textContent=S.refFont.label;
 }
 function toggleGlyph(){S.glyphMode?exitGlyphMode():enterGlyphMode();}
 $("btnGlyph").addEventListener("click",toggleGlyph);
 $("btnGlyph2").addEventListener("click",toggleGlyph);
-const LETTERS=["a","b","d","e","g","h","k","m","n","o","p","q","r","s","t","u","A","B","H","R","S","&","@","?"];
-$("letterGrid").innerHTML=LETTERS.map(l=>`<button data-letter="${l}">${l}</button>`).join("");
-document.querySelectorAll("[data-letter]").forEach(b=>b.addEventListener("click",()=>{
-  S.letter=b.dataset.letter;$("letterInput").value=S.letter;
-  if(!S.glyphMode)enterGlyphMode();else{drawReferenceLetter();syncGlyphUI();render();renderLayerList();}
-}));
+function selectGlyph(ch){
+  if(!ch)return;
+  if(S.glyphMode&&ch===S.letter){syncGlyphUI();return;}
+  if(!S.glyphMode){S.letter=ch;enterGlyphMode();return;}
+  saveCurrentGlyph();
+  S.letter=ch;
+  loadGlyphLayers(ch);
+  drawReferenceLetter();
+  syncDocSize();renderLayerList();syncGlyphUI();render();
+  $("statusHint").textContent="Trace glyph “"+ch+"” ("+glyphName(ch)+") — font referensi "+S.refFont.label+" berlaku untuk semua glyph.";
+}
+function stepGlyph(dir){
+  const idx=GLYPH_CHARS.indexOf(S.letter);
+  const next=idx<0?GLYPH_CHARS[0]:GLYPH_CHARS[(idx+dir+GLYPH_CHARS.length)%GLYPH_CHARS.length];
+  selectGlyph(next);
+}
+$("btnGlyphPrev").addEventListener("click",()=>stepGlyph(-1));
+$("btnGlyphNext").addEventListener("click",()=>stepGlyph(1));
+$("btnGlyphDone").addEventListener("click",()=>{
+  if(S.doneGlyphs.has(S.letter))S.doneGlyphs.delete(S.letter);
+  else S.doneGlyphs.add(S.letter);
+  syncGlyphUI();
+  toast(S.doneGlyphs.has(S.letter)
+    ?"Glyph “"+S.letter+"” ditandai selesai ✓"
+    :"Tanda selesai glyph “"+S.letter+"” dibatalkan");
+});
+document.querySelectorAll("#glyphFilter [data-gfilter]").forEach(b=>
+  b.addEventListener("click",()=>{S.glyphFilter=b.dataset.gfilter;syncGlyphUI();}));
+function buildLetterGrid(){
+  const grid=$("letterGrid");
+  grid.textContent="";
+  for(const group of GLYPH_GROUPS){
+    const head=document.createElement("div");
+    head.className="glyphgroup";head.dataset.ggroup=group.key;
+    head.textContent=group.label;
+    grid.appendChild(head);
+    const wrap=document.createElement("div");
+    wrap.className="letters";wrap.dataset.ggroup=group.key;
+    for(const ch of group.chars){
+      const b=document.createElement("button");
+      b.dataset.letter=ch;b.textContent=ch;
+      b.title=ch+" — "+glyphName(ch)+" ("+glyphCode(ch)+")";
+      b.setAttribute("aria-label","Trace glyph "+glyphName(ch));
+      b.addEventListener("click",()=>selectGlyph(ch));
+      wrap.appendChild(b);
+    }
+    grid.appendChild(wrap);
+  }
+}
 $("btnLetterApply").addEventListener("click",()=>{
   const v=$("letterInput").value.trim();if(!v)return;
-  S.letter=v.slice(0,2);
-  if(!S.glyphMode)enterGlyphMode();else{drawReferenceLetter();syncGlyphUI();render();renderLayerList();}
+  selectGlyph(v.slice(0,2));
 });
+
+/* ---------- font referensi global ---------- */
+const COMMON_FONTS=["Georgia","Times New Roman","Garamond","Palatino Linotype","Book Antiqua",
+  "Arial","Helvetica","Verdana","Tahoma","Trebuchet MS","Segoe UI","Calibri","Candara",
+  "Courier New","Consolas","Comic Sans MS","Impact","Brush Script MT","Lucida Handwriting"];
+function applyRefFont(family,source,label,opts){
+  opts=opts||{};
+  const fam=String(family||"").replace(/["\\;]/g,"").trim();
+  if(!fam)return;
+  S.refFont={family:fam,source:source||"manual",label:label||fam};
+  if(!opts.keepData)S.refFontData=null;
+  document.documentElement.style.setProperty("--ref-font",refFamilyCss());
+  if(S.layers.some(isRefLayer)){drawReferenceLetter();renderLayerList();}
+  render();syncGlyphUI();syncFontListSelection();
+  if(!opts.quiet)toast("Font referensi global: "+S.refFont.label+" — semua 94 glyph ikut berubah");
+}
+function syncFontListSelection(){
+  const list=$("fontList");
+  for(const opt of list.options)opt.selected=(opt.value===S.refFont.family);
+}
+function renderFontList(){
+  const query=$("fontSearch").value.trim().toLowerCase();
+  const source=S.localFonts||COMMON_FONTS;
+  const filtered=query?source.filter(f=>f.toLowerCase().includes(query)):source;
+  const shown=filtered.slice(0,300);
+  const list=$("fontList");
+  list.textContent="";
+  for(const fam of shown){
+    const opt=document.createElement("option");
+    opt.value=fam;opt.textContent=fam;
+    opt.style.fontFamily='"'+fam.replace(/["\\]/g,"")+'",sans-serif';
+    list.appendChild(opt);
+  }
+  $("fontListLabel").textContent=S.localFonts
+    ?"Font terinstal di PC ("+filtered.length+" cocok"+(filtered.length>shown.length?", menampilkan 300 pertama — persempit pencarian":"")+")"
+    :"Pilihan font umum ("+filtered.length+") — muat font PC untuk daftar lengkap";
+  syncFontListSelection();
+}
+$("fontSearch").addEventListener("input",renderFontList);
+$("fontList").addEventListener("change",e=>{
+  if(e.target.value)applyRefFont(e.target.value,S.localFonts?"pc":"umum",e.target.value);
+});
+function isFontAvailable(name){
+  const c=document.createElement("canvas").getContext("2d");
+  const test="mmmmmmmmmmlliWW@@gg";
+  c.font="72px monospace";const base=[c.measureText(test).width];
+  c.font="72px serif";base.push(c.measureText(test).width);
+  c.font="72px sans-serif";base.push(c.measureText(test).width);
+  c.font='72px "'+name.replace(/["\\]/g,"")+'"';
+  const w=c.measureText(test).width;
+  return base.every(b=>Math.abs(b-w)>.5);
+}
+$("btnLoadLocalFonts").addEventListener("click",async()=>{
+  const btn=$("btnLoadLocalFonts"),status=$("fontStatus");
+  if(typeof window.queryLocalFonts!=="function"){
+    status.textContent="Browser/aplikasi ini tidak mendukung Local Font Access (queryLocalFonts), jadi daftar font PC tidak bisa dimuat otomatis. Tetap bisa: ketik nama font yang terinstal di kolom manual, atau upload file font-nya.";
+    toast("Local Font Access tidak didukung di sini — pakai nama manual / upload file font");
+    return;
+  }
+  btn.disabled=true;setBtnLabel("btnLoadLocalFonts","Memuat font dari PC…");
+  try{
+    const fonts=await window.queryLocalFonts();
+    const families=[...new Set(fonts.map(f=>f.family).filter(Boolean))]
+      .sort((a,b)=>a.localeCompare(b));
+    if(!families.length)throw new Error("kosong");
+    S.localFonts=families;
+    renderFontList();
+    status.textContent=families.length+" keluarga font terinstal di PC berhasil dimuat. Cari lalu klik satu font — langsung jadi referensi semua glyph.";
+    toast(families.length+" font dari PC dimuat. Pilih satu untuk semua glyph.");
+  }catch(err){
+    status.textContent="Izin membaca font PC ditolak atau dibatalkan. Kamu tetap bisa mengetik nama font yang terinstal di kolom manual, atau upload file font (.ttf/.otf/.woff).";
+    toast("Izin font PC ditolak — pakai nama manual / upload file font");
+  }finally{
+    btn.disabled=false;setBtnLabel("btnLoadLocalFonts","Muat Font dari PC Ini");
+  }
+});
+$("btnFontManual").addEventListener("click",()=>{
+  const name=$("fontManual").value.trim();
+  if(!name){toast("Ketik dulu nama font yang terinstal di PC.");return;}
+  applyRefFont(name,"manual",name,{quiet:true});
+  toast(isFontAvailable(name)
+    ?"Font referensi global: "+name+" — semua 94 glyph ikut berubah"
+    :"Font “"+name+"” tidak terdeteksi terinstal, browser memakai font pengganti. Cek ejaan nama font-nya, atau upload file font.");
+});
+$("fontManual").addEventListener("keydown",e=>{
+  if(e.key==="Enter"){e.preventDefault();$("btnFontManual").click();}
+});
+$("btnFontUpload").addEventListener("click",()=>$("fontFileInput").click());
+$("fontFileInput").addEventListener("change",async e=>{
+  const file=e.target.files[0];e.target.value="";
+  if(!file)return;
+  try{
+    const buf=await file.arrayBuffer();
+    const base=file.name.replace(/\.[^.]+$/,"").replace(/[^\w\- ]+/g," ").trim()||"Font Upload";
+    const family="HadecoRef "+base;
+    const face=new FontFace(family,buf);
+    await face.load();
+    document.fonts.add(face);
+    if(buf.byteLength<=6*1024*1024){
+      const bytes=new Uint8Array(buf);let bin="";
+      for(let i=0;i<bytes.length;i+=32768)
+        bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+32768));
+      S.refFontData=btoa(bin);
+    }else S.refFontData=null;
+    applyRefFont(family,"upload",base,{keepData:true});
+    $("fontStatus").textContent="Font dari file “"+file.name+"” aktif sebagai referensi semua glyph."+
+      (S.refFontData?" Ikut tersimpan di file proyek.":" File-nya besar, jadi tidak ikut tersimpan di proyek — upload lagi setelah membuka proyek.");
+  }catch(err){
+    toast("File font itu gagal dimuat. Pastikan formatnya .ttf, .otf, .woff, atau .woff2 yang valid.");
+  }
+});
+$("refOpacity").addEventListener("input",e=>{
+  S.refOpacity=+e.target.value;
+  $("refOpacityOut").textContent=S.refOpacity+"%";
+  drawReferenceLetter();render();
+});
+$("refOpacity").addEventListener("change",()=>renderLayerList());
+$("refScale").addEventListener("input",e=>{
+  S.refScale=+e.target.value;
+  $("refScaleOut").textContent=S.refScale+"%";
+  drawReferenceLetter();render();
+});
+$("refScale").addEventListener("change",()=>renderLayerList());
 
 /* ---------- export / project ---------- */
 function downloadBlob(blob,name){
@@ -1377,24 +1747,129 @@ function exportImage(kind){
 }
 $("btnExportPng").addEventListener("click",()=>exportImage("png"));
 $("btnExportJpg").addEventListener("click",()=>exportImage("jpg"));
+function glyphFileName(ch){
+  const code=ch.codePointAt(0).toString(16).padStart(4,"0");
+  return "glyph-"+code+(/[A-Za-z0-9]/.test(ch)?"-"+ch:"")+".png";
+}
+/* Komposit satu glyph untuk ekspor. Huruf contoh font referensi hanya ikut
+   bila kotak "sertakan" dicentang; latar putih hanya bila dipilih. */
+function compositeGlyphForExport(layers,ch){
+  const out=makeCanvas(GLYPH.w,GLYPH.h),ctx=out.getContext("2d");
+  const white=$("glyphBg").value==="white";
+  const includeRef=$("glyphIncludeRef").checked;
+  if(white){ctx.fillStyle="#ffffff";ctx.fillRect(0,0,GLYPH.w,GLYPH.h);}
+  let refDrawn=false,below=null;
+  const drawRef=()=>{
+    if(!includeRef||refDrawn)return;
+    const rc=makeCanvas(GLYPH.w,GLYPH.h);
+    drawReferenceOn(rc.getContext("2d"),ch,GLYPH.w,GLYPH.h);
+    ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
+    ctx.drawImage(rc,0,0);ctx.restore();
+    refDrawn=true;
+  };
+  layers.forEach((layer,i)=>{
+    if(isRefLayer(layer)){drawRef();return;}
+    if(i===0&&layer.name==="Latar"&&!white){drawRef();below=layer;return;}
+    if(!layer.visible){below=layer;return;}
+    let src=layer.canvas;
+    if(layer.clipping&&below&&!isRefLayer(below)){
+      const tmp=cloneCanvas(src),tx=tmp.getContext("2d");
+      tx.globalCompositeOperation="destination-in";tx.drawImage(below.canvas,0,0);
+      src=tmp;
+    }
+    ctx.save();
+    ctx.globalAlpha=layer.opacity;ctx.globalCompositeOperation=layer.blend;
+    ctx.drawImage(src,0,0);
+    ctx.restore();
+    if(i===0&&layer.name==="Latar")drawRef();
+    below=layer;
+  });
+  drawRef();
+  return out;
+}
 $("btnExportGlyph").addEventListener("click",()=>{
   if(!S.glyphMode){toast("Aktifkan Mode Trace Glyph dulu.");switchTab("glyph");openPanelMobile();return;}
-  const out=makeCanvas(S.docW,S.docH),ctx=out.getContext("2d");
-  compositeInto(ctx,{forExport:true,excludeReference:true,
-    background:$("glyphBg").value==="white"?"#ffffff":null});
+  const out=compositeGlyphForExport(S.layers,S.letter);
   out.toBlob(b=>{
-    downloadBlob(b,"glyph-"+S.letter.replace(/[^\w]/g,"")+"-"+safeName()+".png");
-    toast("PNG glyph “"+S.letter+"” diekspor ("+($("glyphBg").value==="white"?"latar putih":"transparan")+")");
+    downloadBlob(b,glyphFileName(S.letter));
+    toast("PNG glyph “"+S.letter+"” diekspor ("+($("glyphBg").value==="white"?"latar putih":"transparan")+
+      ($("glyphIncludeRef").checked?", dengan huruf contoh":", tanpa huruf contoh")+")");
+    syncGlyphUI();
   },"image/png");
 });
+/* ZIP sederhana (metode store, tanpa kompresi — PNG sudah terkompresi) */
+const CRC_TABLE=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(bytes){
+  let c=0xFFFFFFFF;
+  for(let i=0;i<bytes.length;i++)c=CRC_TABLE[(c^bytes[i])&0xFF]^(c>>>8);
+  return (c^0xFFFFFFFF)>>>0;
+}
+function makeZip(files){
+  const enc=new TextEncoder();
+  const chunks=[];const central=[];let offset=0;
+  for(const f of files){
+    const name=enc.encode(f.name),crc=crc32(f.data),size=f.data.length;
+    const head=new DataView(new ArrayBuffer(30));
+    head.setUint32(0,0x04034b50,true);head.setUint16(4,20,true);
+    head.setUint16(8,0,true);head.setUint32(14,crc,true);
+    head.setUint32(18,size,true);head.setUint32(22,size,true);
+    head.setUint16(26,name.length,true);
+    chunks.push(new Uint8Array(head.buffer),name,f.data);
+    const cen=new DataView(new ArrayBuffer(46));
+    cen.setUint32(0,0x02014b50,true);cen.setUint16(4,20,true);cen.setUint16(6,20,true);
+    cen.setUint32(16,crc,true);cen.setUint32(20,size,true);cen.setUint32(24,size,true);
+    cen.setUint16(28,name.length,true);cen.setUint32(42,offset,true);
+    central.push(new Uint8Array(cen.buffer),name);
+    offset+=30+name.length+size;
+  }
+  const centralSize=central.reduce((a,c)=>a+c.length,0);
+  const end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);
+  end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);
+  end.setUint32(12,centralSize,true);end.setUint32(16,offset,true);
+  return new Blob([...chunks,...central,new Uint8Array(end.buffer)],{type:"application/zip"});
+}
+$("btnExportAllGlyphs").addEventListener("click",async()=>{
+  if(S.glyphMode)saveCurrentGlyph();
+  const chars=GLYPH_CHARS.filter(c=>S.glyphSet[c]&&S.glyphSet[c].drawn);
+  const extra=Object.keys(S.glyphSet).filter(c=>!GLYPH_CHARS.includes(c)&&S.glyphSet[c].drawn);
+  const all=[...chars,...extra];
+  if(!all.length){toast("Belum ada glyph yang digambar. Trace dulu minimal satu glyph.");return;}
+  toast("Menyiapkan ZIP "+all.length+" glyph…");
+  const files=[];
+  const manifest=["Hadeco Sketch — ekspor glyph","Font referensi: "+S.refFont.label,
+    "Latar: "+($("glyphBg").value==="white"?"putih":"transparan"),
+    "Huruf contoh ikut: "+($("glyphIncludeRef").checked?"ya":"tidak"),""];
+  for(const ch of all){
+    const out=compositeGlyphForExport(S.glyphSet[ch].layers,ch);
+    const blob=await new Promise(res=>out.toBlob(res,"image/png"));
+    files.push({name:glyphFileName(ch),data:new Uint8Array(await blob.arrayBuffer())});
+    manifest.push(glyphFileName(ch)+"  "+ch+"  "+glyphName(ch)+"  "+glyphCode(ch)+
+      (S.doneGlyphs.has(ch)?"  [selesai]":""));
+  }
+  files.push({name:"daftar-glyph.txt",data:new TextEncoder().encode(manifest.join("\n"))});
+  downloadBlob(makeZip(files),"hadeco-glyphs-"+all.length+".zip");
+  syncGlyphUI();
+  toast("ZIP "+all.length+" glyph tergambar diekspor");
+});
+function serializeLayer(l){
+  return {id:l.id,name:l.name,visible:l.visible,opacity:l.opacity,blend:l.blend,
+    alphaLock:l.alphaLock,clipping:l.clipping,reference:l.reference,locked:l.locked,
+    isGlyphRef:!!l.isGlyphRef,image:l.canvas.toDataURL("image/png")};
+}
 function saveProject(){
-  const data={app:"Hadeco Sketch",version:1,name:$("docName").value,
+  if(S.glyphMode)saveCurrentGlyph();
+  const glyphSet={};
+  for(const [ch,entry] of Object.entries(S.glyphSet))
+    glyphSet[ch]={drawn:!!entry.drawn,layers:entry.layers.map(serializeLayer)};
+  const data={app:"Hadeco Sketch",version:2,name:$("docName").value,
     docW:S.docW,docH:S.docH,glyphMode:S.glyphMode,letter:S.letter,activeId:S.activeId,
+    glyphSet,doneGlyphs:[...S.doneGlyphs],
+    refFont:{family:S.refFont.family,source:S.refFont.source,label:S.refFont.label,
+      data:S.refFontData||null,opacity:S.refOpacity,scale:S.refScale},
     settings:{preset:S.preset,size:S.size,opacity:S.opacity,stream:S.stream,streamP:S.streamP,
       stab:S.stab,curve:S.curve,taperStart:S.taperStart,taperEnd:S.taperEnd,color:colorHex()},
-    layers:S.layers.map(l=>({id:l.id,name:l.name,visible:l.visible,opacity:l.opacity,blend:l.blend,
-      alphaLock:l.alphaLock,clipping:l.clipping,reference:l.reference,locked:l.locked,
-      image:l.canvas.toDataURL("image/png")}))};
+    layers:S.layers.map(serializeLayer)};
   downloadBlob(new Blob([JSON.stringify(data)],{type:"application/json"}),safeName()+".hadecosketch.json");
   toast("Proyek disimpan. Buka lagi lewat tombol Buka.");
 }
@@ -1413,17 +1888,54 @@ $("fileInput").addEventListener("change",async e=>{
     S.glyphMode=!!data.glyphMode;
     S.letter=String(data.letter||"n").slice(0,2);
     $("docName").value=String(data.name||"Sketsa Tanpa Judul").slice(0,80);
-    S.layers=[];
-    for(const ld of data.layers.slice(0,60)){
+    const deserializeLayer=async(ld,w,h)=>{
       const layer={id:+ld.id||uid++,name:String(ld.name||"Layer").slice(0,80),
         visible:ld.visible!==false,opacity:clamp(+ld.opacity||1,0,1),
         blend:BLENDS.includes(ld.blend)?ld.blend:"source-over",
         alphaLock:!!ld.alphaLock,clipping:!!ld.clipping,reference:!!ld.reference,locked:!!ld.locked,
-        canvas:makeCanvas(S.docW,S.docH)};
-      await new Promise(res=>{const img=new Image();img.onload=()=>{layer.canvas.getContext("2d").drawImage(img,0,0);res();};img.onerror=res;img.src=ld.image;});
-      S.layers.push(layer);uid=Math.max(uid,layer.id+1);
-    }
+        isGlyphRef:!!ld.isGlyphRef,canvas:makeCanvas(w,h)};
+      await new Promise(res=>{
+        if(typeof ld.image!=="string"||!ld.image.startsWith("data:image/png;base64,")){res();return;}
+        const img=new Image();img.onload=()=>{layer.canvas.getContext("2d").drawImage(img,0,0);res();};img.onerror=res;img.src=ld.image;
+      });
+      uid=Math.max(uid,layer.id+1);
+      return layer;
+    };
+    S.layers=[];
+    for(const ld of data.layers.slice(0,60))
+      S.layers.push(await deserializeLayer(ld,S.docW,S.docH));
     S.activeId=data.activeId&&S.layers.some(l=>l.id===data.activeId)?data.activeId:S.layers[S.layers.length-1].id;
+    /* set glyph 94 karakter + tanda selesai */
+    S.glyphSet={};S.doneGlyphs=new Set(
+      Array.isArray(data.doneGlyphs)?data.doneGlyphs.filter(c=>typeof c==="string"&&c.length<=2):[]);
+    if(data.glyphSet&&typeof data.glyphSet==="object"){
+      for(const [ch,entry] of Object.entries(data.glyphSet).slice(0,200)){
+        if(ch.length>2||!entry||!Array.isArray(entry.layers))continue;
+        const layers=[];
+        for(const ld of entry.layers.slice(0,60))
+          layers.push(await deserializeLayer(ld,GLYPH.w,GLYPH.h));
+        S.glyphSet[ch]={drawn:!!entry.drawn,layers};
+      }
+    }
+    /* font referensi global */
+    if(data.refFont&&data.refFont.family){
+      S.refOpacity=clamp(+data.refFont.opacity||34,5,80);
+      S.refScale=clamp(+data.refFont.scale||100,50,125);
+      let keepData=false;
+      if(data.refFont.data&&typeof data.refFont.data==="string"&&data.refFont.data.length<9000000){
+        try{
+          const bin=atob(data.refFont.data);
+          const bytes=new Uint8Array(bin.length);
+          for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+          const face=new FontFace(String(data.refFont.family),bytes.buffer);
+          await face.load();document.fonts.add(face);
+          S.refFontData=data.refFont.data;keepData=true;
+        }catch(e){/* font upload gagal dimuat ulang, nama font tetap dipakai */}
+      }
+      applyRefFont(String(data.refFont.family),String(data.refFont.source||"manual"),
+        String(data.refFont.label||data.refFont.family),{quiet:true,keepData});
+    }
+    if(S.glyphMode)drawReferenceLetter();
     if(data.settings){
       Object.assign(S,{preset:data.settings.preset||"monoline",size:data.settings.size||34,
         opacity:data.settings.opacity??100,stream:data.settings.stream??72,streamP:data.settings.streamP??65,
@@ -1439,6 +1951,7 @@ async function newDocument(w,h,glyph){
   if(!await confirmModal("Dokumen baru?","Kanvas "+w+"×"+h+" baru akan menggantikan yang sekarang. Simpan proyek dulu kalau masih dibutuhkan. Bisa diurungkan dengan Ctrl+Z."))return;
   pushHistory();
   S.docW=w;S.docH=h;S.glyphMode=false;selection=null;stroke=null;
+  S.glyphSet={};S.doneGlyphs=new Set();
   const bg=newLayer("Latar","#ffffff"),draw=newLayer(glyph?"Trace Glyph":"Layer 1");
   S.layers=[bg,draw];S.activeId=draw.id;
   $("docName").value=glyph?"Trace Glyph":"Sketsa Tanpa Judul";
@@ -1448,7 +1961,7 @@ async function newDocument(w,h,glyph){
 }
 function enterGlyphModeSilent(){
   /* layers already glyph-sized; just add reference + guides state */
-  const ref=newLayer("Referensi Huruf");ref.reference=true;ref.locked=true;
+  const ref=makeRefLayer();
   S.layers.splice(1,0,ref);
   S.activeId=S.layers[S.layers.length-1].id;
   drawReferenceLetter();if(S.preset==="monoline")S.size=54;
@@ -1473,6 +1986,8 @@ document.addEventListener("keydown",e=>{
   if((e.ctrlKey||e.metaKey)&&k==="z"){e.preventDefault();e.shiftKey?redo():undo();return;}
   if((e.ctrlKey||e.metaKey)&&k==="y"){e.preventDefault();redo();return;}
   if((e.ctrlKey||e.metaKey)&&k==="s"){e.preventDefault();saveProject();return;}
+  if(S.glyphMode&&(e.ctrlKey||e.metaKey)&&e.key==="ArrowRight"){e.preventDefault();stepGlyph(1);return;}
+  if(S.glyphMode&&(e.ctrlKey||e.metaKey)&&e.key==="ArrowLeft"){e.preventDefault();stepGlyph(-1);return;}
   if(e.key===" "){S.spaceDown=true;display.style.cursor="grab";e.preventDefault();return;}
   if(e.key==="Alt")S.altDown=true;
   if(e.key==="Escape"){
@@ -1497,15 +2012,63 @@ document.addEventListener("keyup",e=>{
 window.addEventListener("resize",resizeDisplay);
 if(window.ResizeObserver)new ResizeObserver(()=>resizeDisplay()).observe($("stage"));
 
+
+/* ---------- keluarga ikon monoline Hadeco ----------
+   Satu bahasa visual: garis 1.9px, ujung & sambungan membulat, geometri
+   sederhana, ukuran optik sama. Aktif = aksen hijau, nonaktif = abu gelap. */
+const ICON_PATHS={
+  brush:'<path d="M4 20l1-4L16.5 4.5a2.12 2.12 0 0 1 3 3L8 19l-4 1z"/><path d="M14.5 6.5l3 3"/>',
+  droplet:'<path d="M12 4c3 4 6 7.2 6 10.2a6 6 0 0 1-12 0C6 11.2 9 8 12 4z"/>',
+  layers:'<path d="M12 4l8.5 4.3L12 12.6 3.5 8.3z"/><path d="m4.5 13 7.5 3.8 7.5-3.8"/><path d="m4.5 16.8 7.5 3.8 7.5-3.8"/>',
+  glyph:'<path d="M7 18.5v-8a5 5 0 0 1 10 0v8"/><path d="M3.5 18.5h17"/>',
+  guides:'<circle cx="12" cy="12" r="6.5"/><path d="M12 2.8v3.7M12 17.5v3.7M2.8 12h3.7M17.5 12h3.7"/>',
+  grid:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h16"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5H6a2 2 0 0 0-2 2v9"/>',
+  trash:'<path d="M10 4h4M4.5 7h15M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/>',
+  arrowUp:'<path d="M12 19.5v-15m0 0-6 6m6-6 6 6"/>',
+  arrowDown:'<path d="M12 4.5v15m0 0 6-6m-6 6-6-6"/>',
+  merge:'<path d="M12 3.5v8m0 0-4-4m4 4 4-4"/><path d="M4.5 15.5h15v5h-15z"/>',
+  eraser:'<path d="m7 20-3.2-3.2a2 2 0 0 1 0-2.8L14 3.8a2 2 0 0 1 2.8 0l3.4 3.4a2 2 0 0 1 0 2.8L13 20"/><path d="M7 20h13"/>',
+  font:'<path d="M5.5 19.5 12 4.5l6.5 15M8.2 14.5h7.6"/>',
+  check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  upload:'<path d="M12 15.5V4.5m0 0L7.8 8.7M12 4.5l4.2 4.2"/><path d="M4.5 16.5v3h15v-3"/>',
+  download:'<path d="M12 4.5v11m0 0L7.8 11.3M12 15.5l4.2-4.2"/><path d="M4.5 19.5h15"/>',
+  chevL:'<path d="M14.5 5.5 8 12l6.5 6.5"/>',
+  chevR:'<path d="m9.5 5.5 6.5 6.5-6.5 6.5"/>',
+  archive:'<rect x="4" y="4.5" width="16" height="4.5" rx="1.2"/><path d="M6 9v10.5h12V9M10 13h4"/>',
+  expand:'<path d="M4 9V4.5A.5.5 0 0 1 4.5 4H9M15 4h4.5a.5.5 0 0 1 .5.5V9M20 15v4.5a.5.5 0 0 1-.5.5H15M9 20H4.5a.5.5 0 0 1-.5-.5V15"/>'
+};
+function iconSvg(name){
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICON_PATHS[name]||"")+'</svg>';
+}
+function paintIcons(){
+  document.querySelectorAll("[data-icon]").forEach(el=>{
+    if(el.querySelector("svg"))return;
+    el.insertAdjacentHTML("afterbegin",iconSvg(el.dataset.icon));
+  });
+}
+function setBtnLabel(id,label){
+  const el=$(id);
+  const svg=el.querySelector("svg");
+  el.textContent="";
+  if(svg)el.appendChild(svg);
+  el.appendChild(document.createTextNode(label));
+}
+
 /* ---------- init ---------- */
 function init(){
   const bg=newLayer("Latar","#ffffff");
   const draw=newLayer("Layer 1");
   S.layers=[bg,draw];S.activeId=draw.id;
+  paintIcons();buildLetterGrid();renderFontList();
+  document.documentElement.style.setProperty("--ref-font",refFamilyCss());
   syncDocSize();renderPresets();renderPalette();renderRecent();
   setColorHex("#1A1A1A",false);syncSliders();renderLayerList();syncGlyphUI();
   setTool("brush");syncUndoBtns();
+  if(window.innerWidth<=900)$("panel").classList.add("collapsed");
   resizeDisplay();fitView();
+  requestAnimationFrame(()=>{resizeDisplay();fitView();});
 }
 init();
 </script>
